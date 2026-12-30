@@ -1,0 +1,11 @@
+[Unit]
+Description=Run AI Worker Relay engine periodically
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+Persistent=true
+Unit=ai-worker-engine.service
+
+[Install]
+WantedBy=timers.target

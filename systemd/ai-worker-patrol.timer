@@ -1,0 +1,11 @@
+[Unit]
+Description=Run AI Worker Relay patrol periodically
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=30min
+Persistent=true
+Unit=ai-worker-patrol.service
+
+[Install]
+WantedBy=timers.target

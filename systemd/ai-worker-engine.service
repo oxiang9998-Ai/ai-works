@@ -1,0 +1,13 @@
+[Unit]
+Description=AI Worker Relay - Engine Run
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=workbench
+Group=workbench
+WorkingDirectory=/opt/ai-worker-workbench
+EnvironmentFile=-/etc/ai-worker-workbench.env
+ExecStart=/usr/bin/node /opt/ai-worker-workbench/engine.mjs
+UMask=0077
