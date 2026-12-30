@@ -1,0 +1,214 @@
+/* office.css — scoped styles for office.mjs (office03, AI工作员-03).
+   Every selector is rooted at .ai-worker-office so nothing leaks into the host page. */
+
+.ai-worker-office {
+  --ai-worker-office-ink: #22312b;
+  --ai-worker-office-paper: rgba(255, 252, 245, 0.96);
+  --ai-worker-office-accent: #b7791f;
+  --ai-worker-office-ring: #d97706;
+  --ai-worker-office-badge-review: #b7791f;
+  --ai-worker-office-badge-blocked: #b3261e;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #cfdde3;
+  font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--ai-worker-office-ink);
+}
+
+.ai-worker-office[data-theme="night"] {
+  --ai-worker-office-ink: #eef3ee;
+  --ai-worker-office-paper: rgba(24, 34, 38, 0.94);
+  --ai-worker-office-accent: #e3a93c;
+  --ai-worker-office-ring: #f2b33d;
+  background: #16222b;
+}
+
+.ai-worker-office__stage {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.ai-worker-office__stage.is-bg-missing {
+  background-image: linear-gradient(160deg, #e8dfc9, #b9cec0) !important;
+}
+
+.ai-worker-office[data-theme="night"] .ai-worker-office__stage.is-bg-missing {
+  background-image: linear-gradient(160deg, #22333d, #131e26) !important;
+}
+
+/* One desk: 128x128 at a 1920-wide stage, frame center on the anchor. */
+.ai-worker-office__desk {
+  position: absolute;
+  width: 6.6667%;
+  width: 6.6667cqw;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ai-worker-office__desk:focus-visible {
+  outline: 2px solid var(--ai-worker-office-ring);
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+
+.ai-worker-office__sprite {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background-size: 400% 300%;
+  background-repeat: no-repeat;
+  background-position-x: 0%;
+  pointer-events: none;
+  animation: ai-worker-office-cycle 1s step-end infinite;
+  transition: transform 0.15s ease;
+}
+
+.ai-worker-office__sprite[data-row="idle"] { background-position-y: 0%; }
+.ai-worker-office__sprite[data-row="working"] { background-position-y: 50%; }
+.ai-worker-office__sprite[data-row="rest"] { background-position-y: 100%; }
+
+.ai-worker-office__desk:hover .ai-worker-office__sprite,
+.ai-worker-office__desk:focus-visible .ai-worker-office__sprite {
+  transform: scale(1.06);
+}
+
+.ai-worker-office__desk.is-selected::after {
+  content: "";
+  position: absolute;
+  inset: 6%;
+  border: 2px solid var(--ai-worker-office-ring);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.25);
+  pointer-events: none;
+}
+
+/* 4 frames at 4fps: hold each frame for a quarter second. */
+@keyframes ai-worker-office-cycle {
+  0% { background-position-x: 0%; }
+  25% { background-position-x: 33.3333%; }
+  50% { background-position-x: 66.6667%; }
+  75% { background-position-x: 100%; }
+  100% { background-position-x: 100%; }
+}
+
+/* Lightweight placeholder when a sprite sheet is missing. */
+.ai-worker-office__placeholder {
+  position: absolute;
+  inset: 18%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed var(--ai-worker-office-accent);
+  border-radius: 50%;
+  background: var(--ai-worker-office-paper);
+  color: var(--ai-worker-office-accent);
+  font-size: clamp(10px, 1.4cqw, 22px);
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.ai-worker-office__placeholder[hidden],
+.ai-worker-office__sprite[hidden] {
+  display: none;
+}
+
+/* Independent badge for review / blocked (idle row keeps playing). */
+.ai-worker-office__badge {
+  position: absolute;
+  top: 2%;
+  right: -6%;
+  padding: 0.1em 0.55em;
+  border-radius: 999px;
+  color: #fff;
+  font-size: clamp(9px, 0.95cqw, 15px);
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+.ai-worker-office__badge--review { background: var(--ai-worker-office-badge-review); }
+.ai-worker-office__badge--blocked { background: var(--ai-worker-office-badge-blocked); }
+
+/* Selection overlay: name / task / status, text-only content. */
+.ai-worker-office__overlay {
+  position: absolute;
+  z-index: 1000;
+  width: max-content;
+  max-width: 34%;
+  padding: 0.55em 0.8em;
+  border-radius: 10px;
+  background: var(--ai-worker-office-paper);
+  box-shadow: 0 6px 24px rgba(20, 32, 28, 0.28);
+  transform: translate(-50%, calc(-100% - 3.9cqw));
+  pointer-events: none;
+  font-size: clamp(11px, 1.05cqw, 17px);
+  line-height: 1.45;
+}
+
+.ai-worker-office__overlay[hidden] { display: none; }
+.ai-worker-office__overlay.is-below { transform: translate(-50%, 3.9cqw); }
+.ai-worker-office__overlay.is-left { transform: translate(-8%, calc(-100% - 3.9cqw)); }
+.ai-worker-office__overlay.is-right { transform: translate(-92%, calc(-100% - 3.9cqw)); }
+.ai-worker-office__overlay.is-below.is-left { transform: translate(-8%, 3.9cqw); }
+.ai-worker-office__overlay.is-below.is-right { transform: translate(-92%, 3.9cqw); }
+
+.ai-worker-office__overlay-name { font-weight: 700; }
+.ai-worker-office__overlay-task { opacity: 0.85; overflow-wrap: anywhere; }
+.ai-worker-office__overlay-status { color: var(--ai-worker-office-accent); font-weight: 600; }
+
+/* Reduced motion: explicit option class and the OS-level preference. */
+.ai-worker-office.is-reduced-motion .ai-worker-office__sprite {
+  animation: none;
+  background-position-x: 0%;
+}
+
+.ai-worker-office.is-reduced-motion .ai-worker-office__sprite {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-worker-office .ai-worker-office__sprite {
+    animation: none;
+    background-position-x: 0%;
+    transition: none;
+  }
+}
+
+.ai-worker-office__overlay-progress {
+  position: relative;
+  height: 0.55em;
+  margin-top: 0.45em;
+  border-radius: 999px;
+  background: rgba(120, 140, 130, 0.35);
+  overflow: visible;
+}
+.ai-worker-office__overlay-progress[hidden] { display: none; }
+.ai-worker-office__overlay-progress-bar {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ai-worker-office-accent);
+  transition: width 0.4s ease;
+}
+.ai-worker-office__overlay-progress-text {
+  position: absolute;
+  right: 0;
+  top: 0.75em;
+  font-size: 0.82em;
+  opacity: 0.85;
+}
