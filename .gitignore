@@ -1,0 +1,12 @@
+# Local configuration and runtime state
+/config.json
+/data/
+.env
+.env.*
+*.log
+*.tmp
+*.new
+*.pid
+node_modules/
+.DS_Store
+Thumbs.db
