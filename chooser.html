@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>选择工作类型 · AI工作员工作台</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body {
+    margin: 0; font-family: system-ui, "Microsoft YaHei", sans-serif;
+    background: radial-gradient(1200px 640px at 50% -10%, #18222f 0%, #101418 62%);
+    color: #e8ecf1; display: flex; flex-direction: column; align-items: center;
+    padding: 56px 24px 36px; min-height: 100vh;
+  }
+  .brand { font-size: 12px; letter-spacing: 3px; color: #58a6ff; font-weight: 700; margin-bottom: 14px; }
+  h1 { font-size: 26px; margin: 0 0 8px; font-weight: 650; text-align: center; }
+  .sub { margin: 0 0 38px; font-size: 14px; color: #8b9bb0; text-align: center; line-height: 1.7; max-width: 640px; }
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; width: 100%; max-width: 1320px; }
+  @media (max-width: 1180px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 760px; } }
+  @media (max-width: 640px) { .tiles { grid-template-columns: 1fr; } }
+  a.tile {
+    display: flex; flex-direction: column; text-decoration: none; color: inherit; background: #171d24;
+    border: 1px solid #232c38; border-radius: 16px; padding: 24px 24px 22px;
+    box-shadow: 0 14px 40px rgba(0,0,0,.35); transition: border-color .16s, transform .16s, background .16s;
+  }
+  a.tile:hover { border-color: #1f6feb; background: #1a222c; transform: translateY(-2px); }
+  .ico { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+  .ico.drama { background: rgba(210, 153, 34, .16); color: #e3b341; }
+  .ico.code { background: rgba(31, 111, 235, .16); color: #58a6ff; }
+  .ico.api { background: rgba(210, 100, 50, .18); color: #f08a4b; }
+  a.tile.api:hover { border-color: #e88a4f; }
+  .ico.misc { background: rgba(163, 113, 247, .18); color: #c0a8ff; }
+  a.tile.misc:hover { border-color: #a371f7; }
+  .tile h2 { margin: 0 0 8px; font-size: 19px; font-weight: 650; }
+  .tile p { margin: 0 0 16px; font-size: 13px; line-height: 1.7; color: #9fb0c3; }
+  .flow { font-size: 12px; color: #7f90a5; border-top: 1px dashed #2c3644; padding-top: 12px; line-height: 1.7; }
+  .flow b { color: #c7d3e1; font-weight: 600; }
+  .go { display: inline-block; margin-top: 14px; font-size: 13px; font-weight: 600; color: #58a6ff; }
+  .foot { margin-top: 34px; display: flex; gap: 14px; align-items: center; font-size: 13px; color: #6b7a8d; }
+  .foot button { font: inherit; font-size: 13px; color: #9fb0c3; background: transparent; border: 1px solid #2c3644; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  .foot button:hover { border-color: #58a6ff; color: #e8ecf1; }
+</style>
+</head>
+<body>
+  <div class="brand">AI 工作台</div>
+  <h1>选择工作类型</h1>
+  <p class="sub">先选工作类型，再进入项目。每个项目有一份主管任务，AI 工作员按前置条件从公共池领取子任务。<br>模型接口提供工具和主管运行记录。</p>
+  <div style="text-align:center;margin-bottom:22px"><a href="/api/office/" style="display:inline-flex;align-items:center;gap:18px;color:#102f2e;background:#99e6bf;padding:13px 30px;text-decoration:none;font-weight:700;border-radius:12px">进入可视化办公室　→</a></div><div class="tiles">
+    <a class="tile" href="drama/">
+      <div class="ico drama">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="M2.5 9.5h19M8 4v5.5M16 4v5.5"/><path d="M10 13.2l4.6 2.4-4.6 2.4z" fill="currentColor" stroke="none"/></svg>
+      </div>
+      <h2>短剧工作台</h2>
+      <p>竖屏视频 / 短剧接力制作。按分镜列表一镜一镜推进，接手的 AI工作员 先出帧给你确认，批准后再生成视频。</p>
+      <div class="flow"><b>流程</b>：分镜脚本 → 出帧 → 你确认 → 生成视频 → 传回成片</div>
+      <span class="go">进入短剧工作台 →</span>
+    </a>
+    <a class="tile" href="code/">
+      <div class="ico code">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 8.5L4 12l4.5 3.5M15.5 8.5L20 12l-4.5 3.5M13.5 5.5l-3 13"/></svg>
+      </div>
+      <h2>代码工作台</h2>
+      <p>软件开发接力 + 并行。项目里有多个 AI工作员 和各自的工作任务，每个工作员只做分给自己的任务，做完把改动、日志传回工作台，等你验收。</p>
+      <div class="flow"><b>流程</b>：AI工作员 分工 → 各自认领任务 → 改代码 → 传回改动与日志 → 你验收</div>
+      <span class="go">进入代码工作台 →</span>
+    </a>
+    <a class="tile api" href="api/">
+      <div class="ico api">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5A3.5 3.5 0 0 1 7.5 3h9A3.5 3.5 0 0 1 20 6.5v6A3.5 3.5 0 0 1 16.5 16H10l-4.4 3.6c-.6.5-1.6.1-1.6-.7V6.5z"/><path d="M8.5 8.5h7M8.5 11.5h4.5"/></svg>
+      </div>
+      <h2>模型接口</h2>
+      <p>统一管理三种模型接入：<b>API</b>（CLAUDE / DEEPSEEK / 豆包，打开就能聊，也能给 AI 直接调）、<b>CLI</b>（已装 OpenAI Codex CLI，含命令与用法）、<b>MCP</b>（登记 MCP 服务、复制接入配置）。</p>
+      <div class="flow"><b>流程</b>：选 API / CLI / MCP → API 直接聊或调接口 · CLI 复制命令就用 · MCP 复制配置接入</div>
+      <span class="go" style="color:#f08a4b">进入模型接口 →</span>
+    </a>
+    <a class="tile misc" href="misc/">
+      <div class="ico misc">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 8.5h8M8 12h8M8 15.5h5"/><path d="M15.5 17l1.6 1.6 3-3" /></svg>
+      </div>
+      <h2>其他任务</h2>
+      <p>按项目管理调研、文档、音频等交付，项目资料与工作员子任务分开保存。</p>
+      <div class="flow"><b>流程</b>：主管拆单 → 公共池领取 → 回传 → 审核 → 你验收</div>
+      <span class="go" style="color:#c0a8ff">进入其他任务 →</span>
+    </a>
+  </div>
+  <div class="foot">
+    <span>账号：<span id="who"></span></span>
+    <button onclick="logout()">退出登录</button>
+  </div>
+<script>
+const AUTH = __MW_AUTH__;
+document.getElementById('who').textContent = (AUTH && AUTH.user) || '—';
+async function logout(){ await fetch('logout', { method:'POST' }); location.reload(); }
+</script>
+<script src="/api/workflow.js"></script>
+</body>
+</html>

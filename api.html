@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>模型接口 · AI工作员工作台</title>
+<link rel="icon" href="data:,">
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin:0; font-family: system-ui, "Microsoft YaHei", "PingFang SC", sans-serif; background:#0d1116; color:#e8ecf1;
+    display:flex; flex-direction:column; }
+  [hidden] { display:none !important; }
+  header { padding:12px 18px; background:#171d24; display:flex; gap:10px; align-items:center; flex-wrap:wrap; border-bottom:1px solid #232c38; }
+  header h1 { font-size:17px; margin:0 4px 0 0; white-space:nowrap; }
+  header .sp { flex:1; }
+  select, textarea, button { font:inherit; }
+  select { background:#0d1117; color:#e8ecf1; border:1px solid #2c3644; border-radius:8px; padding:6px 10px; max-width:100%; }
+  button { background:#1f6feb; color:#fff; border:0; border-radius:8px; padding:7px 14px; cursor:pointer; }
+  button.ghost { background:#232c38; }
+  a.ghost { display:inline-block; background:#232c38; color:#fff; text-decoration:none; border-radius:8px; padding:7px 14px; cursor:pointer; }
+  button.sm { padding:3px 9px; font-size:12px; border-radius:6px; }
+  button:active { opacity:.8; }
+  button:disabled { opacity:.55; cursor:default; }
+  .provs { display:flex; gap:3px; background:#0d1117; border:1px solid #2c3644; border-radius:9px; padding:3px; }
+  .prov { background:transparent; color:#9fb0c3; border-radius:6px; padding:5px 13px; font-size:13px; font-weight:700; letter-spacing:.04em; white-space:nowrap; }
+  .prov:hover { color:#fff; }
+  .prov.on { background:#26364a; color:#fff; }
+  .prov.off { opacity:.5; }
+  .prov.off::after { content:" · 未配置"; font-weight:400; font-size:11px; letter-spacing:0; }
+  .live { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:#9fb0c3; white-space:nowrap; }
+  .live i { width:8px; height:8px; border-radius:50%; background:#3fb950; display:block; }
+  .live.off i { background:#f85149; }
+  .live.busy i { background:#e3b341; }
+  main { flex:1; min-height:0; display:grid; grid-template-columns: 264px 1fr; gap:0; width:100%; max-width:1320px; margin:0 auto; }
+  aside { border-right:1px solid #1e2733; padding:12px 10px; display:flex; flex-direction:column; gap:8px; min-height:0; overflow:hidden; }
+  aside .newbtn { width:100%; }
+  #convs { flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:4px; }
+  .conv { position:relative; padding:9px 34px 9px 10px; border:1px solid transparent; border-radius:9px; cursor:pointer; font-size:13px; color:#c7d3e1; }
+  .conv:hover { background:#151d27; }
+  .conv.sel { background:#16202e; border-color:#1f6feb; }
+  .conv .ct { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .conv .cm { font-size:11px; color:#7f90a5; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .conv .x { position:absolute; right:6px; top:8px; border:0; background:transparent; color:#6b7a8d; padding:2px 5px; font-size:13px; border-radius:5px; }
+  .conv .x:hover { color:#f85149; background:#231a1d; }
+  aside .hint { font-size:11.5px; color:#6b7a8d; line-height:1.6; padding:0 4px; }
+  section.chat { display:flex; flex-direction:column; min-width:0; min-height:0; }
+  .chat-head { display:flex; align-items:center; gap:10px; padding:12px 18px; border-bottom:1px solid #1e2733; flex-wrap:wrap; }
+  .avatar { width:34px; height:34px; border-radius:10px; background:linear-gradient(145deg,#e88a4f,#c8562a); color:#fff; font-weight:800; font-size:16px;
+    display:flex; align-items:center; justify-content:center; flex:none; letter-spacing:.02em; }
+  .who { display:flex; flex-direction:column; line-height:1.25; min-width:0; }
+  .who b { font-size:15px; letter-spacing:.06em; }
+  .who span { font-size:11.5px; color:#8b9bb0; }
+  .chat-head .grow { flex:1; }
+  #msgs { flex:1; overflow-y:auto; padding:20px 18px 10px; display:flex; flex-direction:column; gap:16px; }
+  .row { display:flex; gap:10px; align-items:flex-start; }
+  .row.user { justify-content:flex-end; }
+  .row .av { width:28px; height:28px; border-radius:8px; background:linear-gradient(145deg,#e88a4f,#c8562a); color:#fff; font-weight:800; font-size:13px;
+    display:flex; align-items:center; justify-content:center; flex:none; margin-top:2px; }
+  .bubble { max-width:min(760px, 86%); padding:10px 14px; border-radius:12px; font-size:14px; line-height:1.75; word-break:break-word; overflow-wrap:anywhere; }
+  .row.user .bubble { background:#1f6feb; color:#fff; border-bottom-right-radius:4px; white-space:pre-wrap; }
+  .row.ai .bubble { background:#171d24; border:1px solid #232c38; border-bottom-left-radius:4px; }
+  .row.ai.err .bubble { border-color:#7f1d1d; background:#1d1416; color:#ffb4ae; }
+  .bubble pre { background:#0b1016; border:1px solid #232c38; border-radius:8px; padding:10px 12px; overflow-x:auto; margin:8px 0; font-size:12.5px; line-height:1.6; }
+  .bubble code { font-family: ui-monospace, Consolas, "Courier New", monospace; }
+  .bubble :not(pre) > code { background:#0b1016; padding:1px 6px; border-radius:5px; font-size:12.5px; }
+  .bubble .h1, .bubble .h2, .bubble .h3 { font-weight:700; margin:10px 0 2px; }
+  .bubble .h1 { font-size:16px; } .bubble .h2 { font-size:15px; } .bubble .h3 { font-size:14px; }
+  .wait { color:#8b9bb0; font-size:13px; }
+  .think { margin:0 0 8px; font-size:12.5px; color:#8b9bb0; }
+  .think summary { cursor:pointer; user-select:none; }
+  .think-body { white-space:pre-wrap; padding:6px 10px; margin-top:5px; border-left:2px solid #2c3644; background:#11161d; border-radius:0 6px 6px 0; max-height:220px; overflow:auto; line-height:1.6; }
+  .msgmeta { font-size:11px; color:#6b7a8d; margin-top:5px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .msgmeta button { background:#232c38; }
+  .cur { display:inline-block; width:7px; height:15px; background:#e88a4f; margin-left:2px; vertical-align:-2px; animation:blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity:0; } }
+  .empty { margin:auto; text-align:center; color:#8b9bb0; max-width:560px; padding:30px 10px; }
+  .empty .big { width:56px; height:56px; border-radius:16px; margin:0 auto 14px; background:linear-gradient(145deg,#e88a4f,#c8562a); color:#fff;
+    font-weight:800; font-size:24px; display:flex; align-items:center; justify-content:center; }
+  .empty h2 { margin:0 0 6px; color:#e8ecf1; font-size:20px; letter-spacing:.05em; }
+  .empty p { margin:0 0 16px; font-size:13px; line-height:1.7; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+  .chips button { background:#171d24; border:1px solid #2c3644; color:#c7d3e1; font-size:12.5px; padding:7px 12px; border-radius:99px; font-weight:400; }
+  .chips button:hover { border-color:#e88a4f; color:#fff; }
+  .composer { padding:10px 18px 6px; border-top:1px solid #1e2733; }
+  .box { display:flex; gap:10px; align-items:flex-end; background:#171d24; border:1px solid #2c3644; border-radius:14px; padding:10px 10px 10px 14px; }
+  .box:focus-within { border-color:#3b5c8a; }
+  #input { flex:1; background:transparent; border:0; outline:none; color:#e8ecf1; resize:none; font-size:14px; line-height:1.6; min-height:24px; max-height:180px; padding:2px 0; }
+  #input::placeholder { color:#6b7a8d; }
+  #send { padding:8px 18px; border-radius:10px; background:#c8562a; min-width:74px; }
+  #send.stop { background:#7f1d1d; }
+  .foot-hint { text-align:center; font-size:11.5px; color:#6b7a8d; padding:4px 0 10px; line-height:1.6; }
+  .langbar { display:flex; align-items:flex-start; gap:8px; margin:0; padding:8px 18px; background:#2a2114; border-bottom:1px solid #4a3a1e;
+    font-size:12.5px; line-height:1.55; color:#f0c674; }
+  .langbar b { color:#ffd98a; font-weight:700; }
+  .langbar .ico { flex:0 0 auto; font-size:13px; line-height:1.5; }
+  .wsbtn { background:#1b2430; color:#9fb0c3; border:1px solid #2c3644; border-radius:8px; padding:6px 11px; font-size:12.5px; white-space:nowrap; cursor:pointer; }
+  .wsbtn:hover { color:#fff; }
+  .wsbtn.on { background:#123a2a; color:#6fe3b0; border-color:#1f6b4a; }
+  .wsbtn.on::before { content:"● "; }
+  .srcs { margin-top:10px; padding-top:8px; border-top:1px dashed #2a3644; font-size:12.5px; color:#9fb0c3; }
+  .srcs b { color:#c7d3e1; font-weight:600; }
+  .srcs ol { margin:6px 0 0; padding-left:18px; line-height:1.7; }
+  .srcs li { margin:1px 0; }
+  .srcs a { color:#6cb6ff; text-decoration:none; word-break:break-word; overflow-wrap:anywhere; }
+  .srcs a:hover { text-decoration:underline; }
+  .badge { font-size:11px; padding:1px 6px; border-radius:99px; background:#123a2a; color:#6fe3b0; border:1px solid #1f6b4a; }
+  /* 模型接口: API / CLI / MCP 切换 + CLI/MCP 管理 */
+  .tabs { display:flex; gap:3px; background:#0d1117; border:1px solid #2c3644; border-radius:9px; padding:3px; }
+  .tab { background:transparent; color:#9fb0c3; border-radius:6px; padding:5px 14px; font-size:13px; font-weight:700; letter-spacing:.04em; }
+  .tab:hover { color:#fff; }
+  .tab.on { background:#26364a; color:#fff; }
+  main.mgmt { display:block; flex:1; min-height:0; overflow-y:auto; padding:22px 22px 44px; }
+  .mgmt-inner { max-width:1320px; margin:0 auto; }
+  .mgmt-head { display:flex; align-items:flex-start; gap:14px; flex-wrap:wrap; margin-bottom:18px; }
+  .mgmt-head h2 { margin:0 0 6px; font-size:20px; }
+  .mgmt-head p { margin:0; font-size:13px; color:#8b9bb0; line-height:1.75; max-width:860px; }
+  .mgmt-head .sp { flex:1; }
+  .cards { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px; }
+  .card { background:#151b22; border:1px solid #232c38; border-radius:14px; padding:18px 18px 14px; display:flex; flex-direction:column; gap:10px; min-width:0; }
+  .card-top { display:flex; align-items:center; gap:10px; }
+  .card-ico { width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; flex:none; font-family:ui-monospace,Consolas,"Courier New",monospace; }
+  .card-ico.cli { background:rgba(210,153,34,.16); color:#e3b341; }
+  .card-ico.mcp { background:rgba(56,189,248,.15); color:#56c8f5; }
+  .card-title { min-width:0; flex:1; }
+  .card-title h3 { margin:0; font-size:16px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .card-title .sub { font-size:11.5px; color:#7f90a5; margin-top:3px; word-break:break-all; }
+  .chip { font-size:11px; padding:1px 7px; border-radius:99px; border:1px solid #2c3644; color:#9fb0c3; font-weight:500; white-space:nowrap; }
+  .chip.ok { background:#123a2a; color:#6fe3b0; border-color:#1f6b4a; }
+  .chip.test { background:#2e2712; color:#e3b341; border-color:#5c4b1a; }
+  .chip.stop { background:#2a1b1d; color:#f09890; border-color:#5c2a2a; }
+  .chip.tp { background:#122a3a; color:#6fc3ff; border-color:#1f4b6b; }
+  .card .desc { margin:0; font-size:13px; line-height:1.7; color:#b6c2d1; }
+  .kv { margin:0; display:grid; grid-template-columns:78px minmax(0,1fr); gap:5px 10px; font-size:12.5px; line-height:1.65; }
+  .kv dt { color:#7f90a5; }
+  .kv dd { margin:0; color:#c7d3e1; word-break:break-word; overflow-wrap:anywhere; }
+  .kv dd code { font-family:ui-monospace,Consolas,"Courier New",monospace; font-size:12px; background:#0b1016; border:1px solid #1e2733; border-radius:6px; padding:1px 5px; }
+  .card pre { margin:0; padding:10px 12px; background:#0b1016; border:1px solid #1e2733; border-radius:8px; overflow:auto; line-height:1.65; white-space:pre-wrap; word-break:break-word; color:#c7d3e1; font-size:12px; font-family:ui-monospace,Consolas,"Courier New",monospace; max-height:260px; }
+  .card details summary { cursor:pointer; font-size:12.5px; color:#9fb0c3; user-select:none; padding:2px 0; }
+  .card details[open] summary { margin-bottom:6px; color:#c7d3e1; }
+  .card .acts { display:flex; flex-wrap:wrap; gap:7px; padding-top:10px; margin-top:auto; border-top:1px dashed #232c38; }
+  .card .acts button { background:#232c38; font-size:12px; padding:5px 10px; border-radius:7px; }
+  .card .acts button:hover { background:#2c3948; }
+  .card .acts button.danger { background:transparent; color:#f09890; border:1px solid #4b2626; }
+  .card .acts button.danger:hover { background:#2a1b1d; }
+  .emptybox { grid-column:1/-1; border:1px dashed #2c3644; border-radius:14px; padding:36px 20px; text-align:center; color:#8b9bb0; font-size:13.5px; line-height:1.9; }
+  .emptybox b { color:#c7d3e1; }
+  .modal { position:fixed; inset:0; background:rgba(3,6,10,.72); display:flex; align-items:flex-start; justify-content:center; padding:40px 16px; z-index:50; overflow-y:auto; }
+  .modal-card { width:100%; max-width:720px; background:#151b22; border:1px solid #2c3644; border-radius:16px; padding:20px 22px; box-shadow:0 24px 70px rgba(0,0,0,.55); }
+  .modal-card h3 { margin:0 0 14px; font-size:17px; }
+  .frow { display:grid; grid-template-columns:120px minmax(0,1fr); gap:8px 12px; align-items:start; margin-bottom:10px; }
+  .frow label { font-size:12.5px; color:#9fb0c3; padding-top:8px; }
+  .frow input, .frow select, .frow textarea { width:100%; background:#0d1117; color:#e8ecf1; border:1px solid #2c3644; border-radius:8px; padding:7px 10px; font:inherit; font-size:13px; outline:none; }
+  .frow textarea { resize:vertical; line-height:1.65; }
+  .frow textarea.mono { font-family:ui-monospace,Consolas,"Courier New",monospace; font-size:12.5px; }
+  .frow input:focus, .frow textarea:focus, .frow select:focus { border-color:#3b5c8a; }
+  .frow .fhint { font-size:11px; color:#6b7a8d; margin-top:3px; line-height:1.5; }
+  .modal-acts { display:flex; gap:8px; justify-content:flex-end; margin-top:16px; }
+  .modal-acts button.ghost { background:#232c38; }
+  /* Codex CLI 对话面板（CLI 标签里的 Codex 卡片） */
+  .card.codex { grid-column: 1 / -1; }
+  .codex { border:1px solid #2c3644; border-radius:12px; background:#0f141b; display:flex; flex-direction:column; overflow:hidden; margin:2px 0 4px; }
+  .codex-head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:9px 12px; background:#141b24; border-bottom:1px solid #232c38; }
+  .codex-head b { font-size:13px; color:#e3b341; letter-spacing:.03em; }
+  .codex-head .codex-sub { font-size:11.5px; color:#7f90a5; }
+  .codex-head .sp { flex:1; }
+  .codex-chip { font-size:11px; color:#9fb0c3; background:#0b1016; border:1px solid #2c3644; border-radius:99px; padding:1px 8px; font-family:ui-monospace,Consolas,"Courier New",monospace; }
+  .codex-ctl { display:flex; gap:8px 14px; flex-wrap:wrap; align-items:center; padding:8px 12px; border-bottom:1px solid #1e2733; font-size:12px; color:#9fb0c3; }
+  .codex-ctl label { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+  .codex-ctl select { padding:4px 8px; font-size:12.5px; max-width:240px; }
+  .codex-tip { margin-left:auto; font-size:11.5px; color:#6b7a8d; }
+  .codex-msgs { height:360px; overflow-y:auto; padding:12px 14px; display:flex; flex-direction:column; gap:10px; }
+  .cx-row { display:flex; }
+  .cx-row.user { justify-content:flex-end; }
+  .cx-bubble { max-width:88%; padding:8px 12px; border-radius:10px; font-size:13.5px; line-height:1.7; word-break:break-word; overflow-wrap:anywhere; }
+  .cx-row.user .cx-bubble { background:#1f6feb; color:#fff; white-space:pre-wrap; border-bottom-right-radius:4px; }
+  .cx-row.ai .cx-bubble { background:#171d24; border:1px solid #232c38; border-bottom-left-radius:4px; }
+  .cx-row.ai.err .cx-bubble { border-color:#7f1d1d; background:#1d1416; color:#ffb4ae; }
+  .cx-bubble pre { background:#0b1016; border:1px solid #232c38; border-radius:7px; padding:8px 10px; overflow-x:auto; margin:6px 0; font-size:12px; line-height:1.55; }
+  .cx-bubble code { font-family:ui-monospace,Consolas,"Courier New",monospace; }
+  .cx-bubble :not(pre) > code { background:#0b1016; padding:1px 5px; border-radius:4px; font-size:12px; }
+  .cx-bubble .h1, .cx-bubble .h2, .cx-bubble .h3 { font-weight:700; margin:8px 0 2px; }
+  .cx-bubble .h2 { font-size:15px; } .cx-bubble .h3 { font-size:14px; }
+  .cx-bubble .msgmeta { margin-top:6px; }
+  .cx-bubble .wait { color:#8b9bb0; font-size:13px; }
+  .cx-cmd { margin:4px 0; font-size:12px; }
+  .cx-cmd summary { cursor:pointer; color:#9fb0c3; font-size:12px; user-select:none; }
+  .cx-cmd pre { max-height:200px; overflow:auto; margin:4px 0 6px; white-space:pre-wrap; color:#b6c2d1; }
+  .cx-exit { font-size:11px; padding:0 5px; border-radius:99px; }
+  .cx-exit.ok { color:#6fe3b0; background:#123a2a; }
+  .cx-exit.bad { color:#f09890; background:#2a1b1d; }
+  .codex-empty { color:#7f90a5; font-size:12.5px; text-align:center; margin:auto; line-height:1.8; padding:10px; }
+  .codex-status { padding:6px 14px; font-size:12px; color:#e3b341; background:#1a1710; border-top:1px solid #2e2712; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .codex-input { display:flex; gap:8px; align-items:flex-end; padding:10px 12px; border-top:1px solid #1e2733; background:#11161d; }
+  .codex-input textarea { flex:1; background:#0d1117; color:#e8ecf1; border:1px solid #2c3644; border-radius:9px; padding:8px 10px; resize:none; font-size:13.5px; line-height:1.6; min-height:40px; max-height:160px; outline:none; }
+  .codex-input textarea:focus { border-color:#3b5c8a; }
+  .codex-input button { padding:8px 16px; border-radius:9px; background:#c8562a; min-width:64px; }
+  .codex-input button.stop { background:#7f1d1d; }
+  @media (max-width:820px) { .codex-msgs { height:280px; } .codex-tip { display:none; } }
+  @media (max-width:1000px) { .cards { grid-template-columns:1fr; } }
+  @media (max-width:820px) {
+    main.mgmt { padding:14px 12px 36px; }
+    .frow { grid-template-columns:1fr; gap:4px; }
+    .frow label { padding-top:0; }
+    .modal { padding:16px 10px; }
+    .modal-card { padding:16px; }
+  }
+  @media (max-width:820px) {
+    main { grid-template-columns:1fr; grid-template-rows:auto 1fr; }
+    aside { border-right:0; border-bottom:1px solid #1e2733; padding:8px 10px; max-height:150px; }
+    #convs { flex-direction:row; overflow-x:auto; overflow-y:hidden; }
+    .conv { flex:0 0 auto; max-width:180px; }
+    aside .hint { display:none; }
+    header { padding:10px 12px; gap:8px; }
+    header h1 { font-size:15px; }
+  }
+</style>
+<script type="speculationrules">
+{"prerender":[{"urls":["/"],"eagerness":"immediate"}]}
+</script>
+</head>
+<body>
+<header>
+  <a class="ghost" href="/">← 工作类型</a>
+  <h1>模型接口</h1>
+  <div class="tabs" role="tablist">
+    <button class="tab on" data-tab="api" onclick="switchTab('api')">API</button>
+    <button class="tab" data-tab="cli" onclick="switchTab('cli')">CLI</button>
+    <button class="tab" data-tab="mcp" onclick="switchTab('mcp')">MCP</button>
+  </div>
+  <span id="apiTools" style="display:contents">
+    <div class="provs" id="provs"></div>
+    <select id="modelSel" title="切换模型"></select>
+    <button class="wsbtn" id="wsBtn" onclick="toggleWS()" hidden title="联网搜索：默认关闭，需要查最新信息时再打开">联网搜索 · 关</button>
+  </span>
+  <span class="sp"></span>
+  <span class="live" id="live"><i></i><span id="liveTxt">连接中…</span></span>
+  <button class="ghost" onclick="copyAiPrompt()" title="复制一段指令, 发给任意 AI 让它直接调用这里的 API / CLI / MCP">复制给 AI 的指令</button>
+  <button class="ghost" onclick="load()">刷新</button>
+  <button class="ghost" onclick="logout()">退出登录</button>
+</header>
+
+<main id="viewApi">
+  <aside>
+    <button class="newbtn" onclick="newConv()">＋ 新建对话</button>
+    <div id="convs"></div>
+    <div class="hint">对话记录自动保存在服务器，刷新或换设备都还在。</div>
+  </aside>
+
+  <section class="chat">
+    <div class="chat-head">
+      <div class="avatar" id="avTop">C</div>
+      <div class="who"><b id="botName">CLAUDE</b><span id="botMeta">模型接口</span></div>
+      <span class="grow"></span>
+      <span class="hint" id="convTitle" style="font-size:12px;color:#7f90a5"></span>
+    </div>
+    <div class="langbar" id="langbar" role="note" hidden>
+      <span class="ico">⚠</span>
+      <span><b>此 API 接口仅支持英文</b>：请直接用英文提问；如果是其他语言（中文等），<b>请先翻译成英文再发送</b>。回答也请尽量使用传统的美式英语（American English）。</span>
+    </div>
+    <div id="msgs"></div>
+    <div class="composer">
+      <div class="box">
+        <textarea id="input" rows="1" placeholder="给 CLAUDE 发消息…  (Enter 发送，Shift+Enter 换行)"></textarea>
+        <button id="send" onclick="onSendBtn()">发送</button>
+      </div>
+    </div>
+    <div class="foot-hint" id="footHint"></div>
+  </section>
+</main>
+
+<main id="viewCli" class="mgmt" hidden>
+  <div class="mgmt-inner">
+    <div class="mgmt-head">
+      <div>
+        <h2>CLI 命令行工具</h2>
+        <p>登记部署环境可用的命令行工具：运行命令、运行用户、工作目录、登录方式、模型参数和用法。人和任意 AI 都能一键复制命令或「给 AI 的指令」；Codex CLI 可作为可选扩展，由部署者自行安装并授权。</p>
+      </div>
+      <span class="sp"></span>
+      <button onclick="openCliForm()">＋ 新建 CLI</button>
+    </div>
+    <div class="cards" id="cliCards"></div>
+  </div>
+</main>
+
+<main id="viewMcp" class="mgmt" hidden>
+  <div class="mgmt-inner">
+    <div class="mgmt-head">
+      <div>
+        <h2>MCP 服务</h2>
+        <p>登记 MCP（Model Context Protocol）服务：stdio 填启动命令和参数，http / sse 填服务地址。每条记录都会生成通用的 <code>mcpServers</code> JSON 配置和 Codex <code>config.toml</code> 片段，复制就能接入 Claude / Codex / Cursor 等客户端。</p>
+      </div>
+      <span class="sp"></span>
+      <button onclick="openMcpForm()">＋ 新建 MCP</button>
+    </div>
+    <div class="cards" id="mcpCards"></div>
+  </div>
+</main>
+
+<!-- 新建 / 编辑 CLI -->
+<div class="modal" id="cliModal" hidden onclick="if(event.target===this)closeCliForm()">
+  <div class="modal-card">
+    <h3 id="cliFormTitle">新建 CLI</h3>
+    <form id="cliForm" onsubmit="saveCli(event)">
+      <div class="frow"><label for="cliName">名称 *</label><div><input id="cliName" placeholder="例如 Codex CLI / Claude Code / Gemini CLI" maxlength="100"></div></div>
+      <div class="frow"><label for="cliVendor">厂商 / 来源</label><div><input id="cliVendor" placeholder="例如 OpenAI" maxlength="100"></div></div>
+      <div class="frow"><label for="cliVersion">版本</label><div><input id="cliVersion" placeholder="例如 1.x" maxlength="50"></div></div>
+      <div class="frow"><label for="cliStatus">状态</label><div><select id="cliStatus"><option value="ready">可用</option><option value="testing">测试中</option><option value="stopped">停用</option></select></div></div>
+      <div class="frow"><label for="cliCommand">运行命令</label><div><textarea id="cliCommand" class="mono" rows="2" placeholder="例如 sudo -u $CODEX_USER -H bash -lc 'cd $CODEX_WORKDIR &amp;&amp; codex'"></textarea><div class="fhint">交互式启动命令，人直接复制就能运行。</div></div></div>
+      <div class="frow"><label for="cliExec">单次执行</label><div><textarea id="cliExec" class="mono" rows="2" placeholder="例如 codex exec --skip-git-repo-check --effort medium &quot;任务&quot;"></textarea><div class="fhint">非交互一次跑完的命令（可选）。</div></div></div>
+      <div class="frow"><label for="cliUser">运行用户</label><div><input id="cliUser" placeholder="例如 CODEX_USER" maxlength="100"></div></div>
+      <div class="frow"><label for="cliWorkdir">工作目录</label><div><input id="cliWorkdir" placeholder="例如 $CODEX_WORKDIR" maxlength="500"></div></div>
+      <div class="frow"><label for="cliLogin">登录方式</label><div><input id="cliLogin" placeholder="例如 CLI 登录流程或部署授权方式" maxlength="800"></div></div>
+      <div class="frow"><label for="cliModels">模型 / 参数</label><div><input id="cliModels" placeholder="例如由 CLI 自动选择模型；可配置推理强度" maxlength="800"></div></div>
+      <div class="frow"><label for="cliDesc">简介</label><div><textarea id="cliDesc" rows="2" placeholder="这个 CLI 能干什么"></textarea></div></div>
+      <div class="frow"><label for="cliUsage">用法说明</label><div><textarea id="cliUsage" class="mono" rows="8" placeholder="# 交互式&#10;…&#10;# 非交互单次执行&#10;…"></textarea><div class="fhint">会原样展示和复制，也会写进给 AI 的调用说明。</div></div></div>
+      <div class="frow"><label for="cliNotes">备注</label><div><textarea id="cliNotes" rows="2" placeholder="安装位置、依赖、注意事项"></textarea></div></div>
+      <div class="modal-acts">
+        <button type="button" class="ghost" onclick="closeCliForm()">取消</button>
+        <button type="submit">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 新建 / 编辑 MCP -->
+<div class="modal" id="mcpModal" hidden onclick="if(event.target===this)closeMcpForm()">
+  <div class="modal-card">
+    <h3 id="mcpFormTitle">新建 MCP</h3>
+    <form id="mcpForm" onsubmit="saveMcp(event)">
+      <div class="frow"><label for="mcpName">名称 *</label><div><input id="mcpName" placeholder="例如 filesystem / github / weather" maxlength="100"></div></div>
+      <div class="frow"><label for="mcpTransport">传输方式</label><div><select id="mcpTransport" onchange="syncMcpTransport()"><option value="stdio">stdio（本地命令）</option><option value="http">http（远程地址）</option><option value="sse">sse（远程地址）</option></select></div></div>
+      <div class="frow" id="mcpCommandRow"><label for="mcpCommand">启动命令</label><div><input id="mcpCommand" class="mono" placeholder="例如 npx"></div></div>
+      <div class="frow" id="mcpArgsRow"><label for="mcpArgs">参数</label><div><textarea id="mcpArgs" class="mono" rows="3" placeholder="每行一个参数，例如：&#10;-y&#10;@modelcontextprotocol/server-filesystem&#10;$HOME/work"></textarea></div></div>
+      <div class="frow" id="mcpUrlRow"><label for="mcpUrl">服务地址</label><div><input id="mcpUrl" class="mono" placeholder="https://example.com/mcp"></div></div>
+      <div class="frow"><label for="mcpEnv">环境变量</label><div><textarea id="mcpEnv" class="mono" rows="3" placeholder="每行一个 KEY=VALUE（可选）"></textarea></div></div>
+      <div class="frow"><label for="mcpDesc">简介</label><div><textarea id="mcpDesc" rows="2" placeholder="这个 MCP 提供什么能力"></textarea></div></div>
+      <div class="frow"><label for="mcpUsage">用法说明</label><div><textarea id="mcpUsage" class="mono" rows="5" placeholder="怎么接入、有哪些工具可用、注意事项"></textarea></div></div>
+      <div class="frow"><label for="mcpEnabled">状态</label><div><select id="mcpEnabled"><option value="1">启用</option><option value="0">停用</option></select></div></div>
+      <div class="modal-acts">
+        <button type="button" class="ghost" onclick="closeMcpForm()">取消</button>
+        <button type="submit">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const AUTH = __MW_AUTH__;
+let S = { providers: [], conversations: [], clis: [], mcps: [] };
+let cur = null;        // 当前对话 {id,title,provider,model,messages:[],draft?}
+let busy = false;      // 正在等回答
+let ac = null;         // 中止控制器
+let webSearchOn = false; // 联网搜索开关：默认关，手动打开或由 AI 通过接口参数单独打开
+let tab = ['api', 'cli', 'mcp'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'api';
+let editingCli = '';   // 正在编辑的 CLI id（空 = 新建）
+let editingMcp = '';   // 正在编辑的 MCP id（空 = 新建）
+// ---- Codex CLI 对话面板状态 ----
+let codex = { threadId:'', model:'', effort:'', messages:[] };
+let codexModels = [];        // 服务器 codex models_cache.json 里的模型清单
+let codexBusy = false;       // 正在跑
+let codexAc = null;          // 中止控制器
+let codexStatus = '';        // 进度/状态一行文字
+let codexLive = null;        // 正在生成的 assistant 消息 {content, reasoning, commands:[], usage?}
+
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+const $ = id => document.getElementById(id);
+
+// 轻量 Markdown: 代码块 / 行内代码 / 加粗 / 标题 / 换行
+function md(src){
+  const blocks = [];
+  let s = esc(src || '');
+  s = s.replace(/```[a-zA-Z0-9_-]*\n?([\s\S]*?)```/g, (m, code) => {
+    blocks.push(code.replace(/\n$/, ''));
+    return '\u0000' + (blocks.length - 1) + '\u0000';
+  });
+  s = s.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+  s = s.replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');
+  s = s.replace(/^### (.*)$/gm, '<div class="h3">$1</div>')
+       .replace(/^## (.*)$/gm, '<div class="h2">$1</div>')
+       .replace(/^# (.*)$/gm, '<div class="h1">$1</div>');
+  s = s.replace(/\n/g, '<br>');
+  s = s.replace(/\u0000(\d+)\u0000/g, (m, i) => `<pre><code>${blocks[+i]}</code></pre>`);
+  return s;
+}
+function prov(id){ return (S.providers || []).find(p => p.id === id) || null; }
+function activeProv(){ return prov(cur && cur.provider) || (S.providers || []).find(p => p.configured) || (S.providers || [])[0] || { id:'', name:'', configured:false, models:[], defaultModel:'' }; }
+function provGrad(id){
+  return id === 'deepseek' ? 'linear-gradient(145deg,#4f8ae8,#2751b8)'
+       : id === 'doubao' ? 'linear-gradient(145deg,#3fb8a0,#1c7f8a)'
+       : 'linear-gradient(145deg,#e88a4f,#c8562a)';
+}
+function modelLabel(provId, id){
+  const p = prov(provId);
+  const m = p && p.models.find(x => x.id === id);
+  return m ? m.label : (id || '');
+}
+function fmtTime(iso){
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d)) return '';
+  const p = n => String(n).padStart(2, '0');
+  const today = new Date();
+  const same = d.toDateString() === today.toDateString();
+  return same ? `${p(d.getHours())}:${p(d.getMinutes())}` : `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function draftConv(provId){
+  const pid = provId || (cur && cur.provider) || '';
+  const p = prov(pid) || activeProv();
+  const keep = cur && cur.provider === p.id && p.models.some(m => m.id === cur.model) ? cur.model : '';
+  return { id:'', title:'新对话', provider:p.id, model: keep || p.defaultModel || (p.models[0] && p.models[0].id) || '', messages:[], draft:true };
+}
+
+async function load(){
+  try {
+    const r = await fetch('state.json');
+    if (r.status === 401) { location.reload(); return; }
+    S = await r.json();
+    if (!Array.isArray(S.providers)) S.providers = [];
+    if (!Array.isArray(S.conversations)) S.conversations = [];
+    if (!Array.isArray(S.clis)) S.clis = [];
+    if (!Array.isArray(S.mcps)) S.mcps = [];
+    if (!codexBusy) codex = normCodex(S.codex);
+    for (const c of S.conversations) for (const m of c.messages) m._done = true;
+    if (cur && cur.id) {
+      cur = S.conversations.find(c => c.id === cur.id) || S.conversations[0] || draftConv(cur.provider);
+    } else if (cur && cur.draft) {
+      // 手动刷新时保留正在写的新对话, 只校验服务商/模型还有效
+      const p = prov(cur.provider);
+      if (!p) cur = draftConv();
+      else if (!p.models.some(m => m.id === cur.model)) cur.model = p.defaultModel || (p.models[0] && p.models[0].id) || '';
+    } else {
+      cur = S.conversations[0] || draftConv();
+    }
+    renderAll(); renderCli(); renderMcp(); switchTab(tab);
+  } catch (e) {
+    $('liveTxt').textContent = '加载失败：' + (e.message || e);
+  }
+}
+
+function renderAll(){ renderTop(); renderSide(); renderChat(); }
+
+function renderTop(){
+  const ap = activeProv();
+  $('provs').innerHTML = S.providers.map(p =>
+    `<button class="prov${p.id === ap.id ? ' on' : ''}${p.configured ? '' : ' off'}" onclick="switchProv('${esc(p.id)}')" title="${p.configured ? esc(p.name + '：' + (p.models.map(m => m.label).join(' / ') || '还没配模型')) : esc(p.name + '：还没配置密钥')}">${esc(p.name)}</button>`
+  ).join('');
+  $('avTop').textContent = (ap.name || 'A').slice(0, 1).toUpperCase();
+  $('avTop').style.background = provGrad(ap.id);
+  $('botName').textContent = ap.name || '模型接口';
+  const sel = $('modelSel');
+  const curModel = (cur && cur.provider === ap.id && cur.model && ap.models.some(m => m.id === cur.model)) ? cur.model : (ap.defaultModel || (ap.models[0] && ap.models[0].id) || '');
+  if (ap.models.length) sel.innerHTML = ap.models.map(m => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join('');
+  else sel.innerHTML = '<option value="">（未配置模型）</option>';
+  sel.value = curModel;
+  sel.disabled = !ap.models.length;
+  $('botMeta').textContent = '模型接口 · API · ' + (curModel ? modelLabel(ap.id, curModel) + ' · ' + ap.id : '未配置');
+  const wb = $('wsBtn');
+  wb.hidden = !ap.webSearch;
+  wb.className = 'wsbtn' + (webSearchOn ? ' on' : '');
+  wb.textContent = '联网搜索 · ' + (webSearchOn ? '开' : '关');
+  wb.title = webSearchOn ? '联网搜索已打开：会给模型挂内置搜索工具，回答附带参考来源（按次计费，几分钱一次）' : '联网搜索默认关：需要查最新信息时再打开（按次计费，几分钱一次）';
+  $('langbar').hidden = !ap.englishOnly;
+  $('input').placeholder = ap.englishOnly
+    ? `Message ${ap.name || 'CLAUDE'} in English…  (Enter 发送，Shift+Enter 换行)`
+    : `给 ${ap.name || ''} 发消息…  (Enter 发送，Shift+Enter 换行)`;
+  const guide = ' · <a href="guide" target="_blank" style="color:#7f90a5">给 AI 的调用说明</a>';
+  $('footHint').innerHTML = (ap.englishOnly
+    ? '当前 ' + esc(ap.name) + ' 仅支持英文：其他语言请先翻译成英文，回答尽量用传统美式英语（American English） · '
+    : esc(ap.name || '') + ' 中英文都可以 · ')
+    + (ap.webSearch ? '联网搜索：<b style="color:' + (webSearchOn ? '#6fe3b0' : '#9fb0c3') + '">' + (webSearchOn ? '开' : '关（默认，需要查最新信息再开）') + '</b> · ' : '')
+    + '走服务器配置的 API 接口，密钥不会出现在浏览器里' + guide;
+  const live = $('live');
+  live.className = 'live' + (!ap.configured ? ' off' : busy ? ' busy' : '');
+  $('liveTxt').textContent = !ap.configured ? '未配置密钥' : busy ? '正在回答…' : '在线 · ' + ap.models.length + ' 个模型';
+  $('convTitle').textContent = cur && cur.id ? (cur.title || '') : '新对话（还没保存）';
+}
+
+function renderSide(){
+  if (!S.conversations.length && !(cur && !cur.id)) { $('convs').innerHTML = ''; return; }
+  let html = '';
+  if (cur && !cur.id) html += `<div class="conv sel"><div class="ct">＋ 新对话</div><div class="cm">发送后自动保存</div></div>`;
+  html += S.conversations.map(c => {
+    const p = prov(c.provider);
+    return `<div class="conv${cur && cur.id === c.id ? ' sel' : ''}" onclick="selectConv('${esc(c.id)}')">
+      <div class="ct">${esc(c.title || '新对话')}</div>
+      <div class="cm">${esc(fmtTime(c.updatedAt))} · ${esc((p && p.name) || c.provider || '')} · ${esc(modelLabel(c.provider, c.model))} · ${c.messages.length} 条</div>
+      <button class="x" title="删除这个对话" onclick="event.stopPropagation();delConv('${esc(c.id)}')">✕</button>
+    </div>`;
+  }).join('');
+  $('convs').innerHTML = html;
+}
+
+function aiInner(m, streaming){
+  const rsn = m.reasoning ? `<details class="think"${m.content ? '' : ' open'}><summary>思考过程</summary><div class="think-body">${esc(m.reasoning)}</div></details>` : '';
+  const body = m.content ? md(m.content) : (m.reasoning || !streaming ? '' : '<span class="wait">正在等待回答…</span>');
+  const srcs = (m.sources && m.sources.length)
+    ? `<div class="srcs"><b>参考来源 · ${m.sources.length}</b><ol>${m.sources.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title || s.url)}</a></li>`).join('')}</ol></div>`
+    : '';
+  return rsn + body + (streaming ? '<span class="cur"></span>' : '') + srcs;
+}
+function msgHtml(m, i, streaming){
+  if (m.role === 'user') return `<div class="row user"><div class="bubble">${esc(m.content)}</div></div>`;
+  const isErr = m._err;
+  const c = cur || {};
+  const p = prov(c.provider) || {};
+  const pname = p.name || 'AI';
+  return `<div class="row ai ${isErr ? 'err' : ''}">
+    <div class="av" style="background:${provGrad(p.id)}">${esc(pname.slice(0, 1).toUpperCase())}</div>
+    <div>
+      <div class="bubble" id="b_${i}">${aiInner(m, streaming)}</div>
+      <div class="msgmeta"><span>${esc(pname)}${m.model ? ' · ' + esc(modelLabel(c.provider, m.model)) : ''}</span><span>${esc(fmtTime(m.at))}</span>${(m.sources && m.sources.length) ? `<span class="badge">已联网 · ${m.sources.length} 个来源</span>` : ''}${(!streaming && !isErr && m.content) ? `<button class="sm" onclick="copyMsg(${i})">复制</button>` : ''}</div>
+    </div>
+  </div>`;
+}
+
+function renderChat(){
+  const box = $('msgs');
+  const ap = activeProv();
+  if (!cur || !cur.messages.length) {
+    const name = ap.name || 'AI';
+    const mid = cur && cur.provider === ap.id && cur.model ? cur.model : (ap.defaultModel || (ap.models[0] && ap.models[0].id) || '');
+    let ptext;
+    if (!ap.configured) ptext = `服务商「${esc(name)}」还没配置密钥，暂时不能对话。<br>把 key 填到服务器 config.json 的 <code>api.providers</code> 里，重启服务即可。`;
+    else if (ap.englishOnly) ptext = `这里已经接上 ${esc(name)}（${esc(modelLabel(ap.id, mid))}）。<br><b>请用英文提问</b>：其他语言请先翻译成英文再发送；回答尽量用传统美式英语。<br>输入后实时回复并自动保存。`;
+    else ptext = `这里已经接上 ${esc(name)}（${esc(modelLabel(ap.id, mid))}）。<br>中英文都可以，直接输入问题，实时回复并自动保存。`;
+    const chips = ap.englishOnly
+      ? [['Introduce yourself briefly.', 'Introduce yourself briefly.'], ['Write a short product introduction for a team relay workbench.', 'Write a product intro'], ['Polish this paragraph to sound more natural and persuasive.', 'Polish a paragraph']]
+      : [['你好，介绍一下你自己', '你好，介绍一下你自己'], ['帮我写一段产品介绍文案', '帮我写一段产品介绍文案'], ['帮我把这段文字改得更通顺、更有说服力', '帮我润色一段文字']];
+    box.innerHTML = `<div class="empty">
+      <div class="big" style="background:${provGrad(ap.id)}">${esc(name.slice(0, 1).toUpperCase())}</div>
+      <h2>${esc(name)}</h2>
+      <p>${ptext}</p>
+      <div class="chips">${chips.map(([q, label]) => `<button data-q="${esc(q)}" onclick="quick(this.dataset.q)">${esc(label)}</button>`).join('')}</div>
+    </div>`;
+    return;
+  }
+  box.innerHTML = cur.messages.map((m, i) => msgHtml(m, i, !!m._streaming)).join('');
+  scrollBottom();
+}
+function scrollBottom(){ const box = $('msgs'); box.scrollTop = box.scrollHeight; }
+function quick(t){ $('input').value = t; send(); }
+
+function selectConv(id){
+  if (busy) return;
+  const c = S.conversations.find(x => x.id === id);
+  if (!c) return;
+  cur = c; renderAll();
+}
+function newConv(){
+  if (busy) return;
+  cur = draftConv(cur && cur.provider ? cur.provider : '');
+  renderAll(); $('input').focus();
+}
+function switchProv(id){
+  if (busy) return;
+  const p = prov(id);
+  if (!p) return;
+  if (cur && cur.id && cur.provider === id) return;
+  const existing = S.conversations
+    .filter(c => c.provider === id)
+    .sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')))[0];
+  if (existing) { cur = existing; }
+  else if (cur && !cur.id) {
+    cur.provider = id;
+    if (!p.models.some(m => m.id === cur.model)) cur.model = p.defaultModel || (p.models[0] && p.models[0].id) || '';
+  } else {
+    cur = { id:'', title:'新对话', provider:id, model: p.defaultModel || (p.models[0] && p.models[0].id) || '', messages:[], draft:true };
+  }
+  renderAll();
+  if (cur && !cur.id) $('input').focus();
+}
+
+async function saveConvs(){
+  try {
+    await fetch('state.json', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ conversations: S.conversations.filter(c => c.id).map(c => ({ id:c.id, title:c.title, provider:c.provider, model:c.model })) }) });
+  } catch {}
+}
+async function delConv(id){
+  if (busy) return;
+  const c = S.conversations.find(x => x.id === id);
+  if (!c || !confirm(`删除对话「${c.title}」？`)) return;
+  S.conversations = S.conversations.filter(x => x.id !== id);
+  if (cur && cur.id === id) cur = S.conversations[0] || draftConv(cur.provider);
+  renderAll(); await saveConvs();
+}
+async function logout(){ await fetch('logout', { method:'POST' }); location.reload(); }
+
+$('modelSel').addEventListener('change', async () => {
+  if (!cur) return;
+  cur.model = $('modelSel').value;
+  renderTop();
+  if (cur.id) await saveConvs();
+});
+
+function onSendBtn(){ if (busy) { stop(); return; } send(); }
+function toggleWS(){ if (busy) return; webSearchOn = !webSearchOn; renderTop(); }
+function stop(){ if (ac) { try { ac.abort(); } catch {} } }
+window.addEventListener('pagehide', stop);
+
+function copyText(t, okMsg){
+  const done = () => { if (okMsg) alert(okMsg); };
+  const fallback = () => { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch {} ta.remove(); done(); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(done).catch(fallback);
+  else fallback();
+}
+function copyMsg(i){
+  const m = cur.messages[i]; if (!m) return;
+  copyText(m.content || '', '已复制');
+}
+
+// ================= 模型接口: API / CLI / MCP 三个标签 =================
+function switchTab(t){
+  if (!['api','cli','mcp'].includes(t)) t = 'api';
+  tab = t;
+  $('viewApi').hidden = t !== 'api';
+  $('viewCli').hidden = t !== 'cli';
+  $('viewMcp').hidden = t !== 'mcp';
+  $('apiTools').hidden = t !== 'api';
+  $('live').hidden = t !== 'api';
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  if (t === 'cli') renderCli();
+  else if (t === 'mcp') renderMcp();
+  try { history.replaceState(null, '', t === 'api' ? location.pathname : '#' + t); } catch {}
+}
+function cliById(id){ return (S.clis || []).find(x => x.id === id) || null; }
+function mcpById(id){ return (S.mcps || []).find(x => x.id === id) || null; }
+const CLI_STATUS = { ready:'可用', testing:'测试中', stopped:'停用' };
+
+function cliAiText(c){
+  const lines = [`你可以用服务器上的 CLI 工具「${c.name}」${c.version ? ' v' + c.version : ''}:`];
+  if (c.desc) lines.push(c.desc);
+  if (c.user) lines.push(`运行用户: ${c.user}`);
+  if (c.workdir) lines.push(`工作目录: ${c.workdir}`);
+  if (c.login) lines.push(`登录/状态: ${c.login}`);
+  if (c.models) lines.push(`模型/参数: ${c.models}`);
+  if (c.usage) lines.push('用法:\n' + c.usage);
+  else if (c.command) lines.push('运行命令:\n' + c.command);
+  if (c.notes) lines.push('备注: ' + c.notes);
+  lines.push('做完后把成果、运行日志和遇到的问题回传给用户。');
+  return lines.join('\n');
+}
+function renderCli(){
+  const box = $('cliCards'); if (!box) return;
+  if (!S.clis.length) {
+    box.innerHTML = `<div class="emptybox"><b>还没有登记 CLI 工具</b><br>点右上角「＋ 新建 CLI」，把命令、运行用户和用法写进去，之后人和 AI 都能一键复制来用。</div>`;
+    return;
+  }
+  box.innerHTML = S.clis.map(c => {
+    const st = ['ready','testing','stopped'].includes(c.status) ? c.status : 'ready';
+    const rows = [];
+    if (c.command) rows.push(`<dt>运行命令</dt><dd><code>${esc(c.command)}</code></dd>`);
+    if (c.exec) rows.push(`<dt>单次执行</dt><dd><code>${esc(c.exec)}</code></dd>`);
+    if (c.user) rows.push(`<dt>运行用户</dt><dd>${esc(c.user)}</dd>`);
+    if (c.workdir) rows.push(`<dt>工作目录</dt><dd><code>${esc(c.workdir)}</code></dd>`);
+    if (c.login) rows.push(`<dt>登录方式</dt><dd>${esc(c.login)}</dd>`);
+    if (c.models) rows.push(`<dt>模型/参数</dt><dd>${esc(c.models)}</dd>`);
+    if (c.notes) rows.push(`<dt>备注</dt><dd>${esc(c.notes)}</dd>`);
+    const usage = c.usage ? `<details open><summary>用法说明</summary><pre>${esc(c.usage)}</pre></details>` : '';
+    const isCodex = c.id === 'codex';
+    return `<div class="card${isCodex ? ' codex' : ''}">
+      <div class="card-top">
+        <div class="card-ico cli">&gt;_</div>
+        <div class="card-title">
+          <h3>${esc(c.name)} ${c.version ? `<span class="chip">v${esc(c.version)}</span>` : ''} <span class="chip ${st === 'ready' ? 'ok' : st === 'testing' ? 'test' : 'stop'}">${CLI_STATUS[st]}</span></h3>
+          <div class="sub">${esc([c.vendor, c.id].filter(Boolean).join(' · '))}</div>
+        </div>
+      </div>
+      ${c.desc ? `<p class="desc">${esc(c.desc)}</p>` : ''}
+      ${isCodex ? codexPanel() : ''}
+      ${rows.length ? `<dl class="kv">${rows.join('')}</dl>` : ''}
+      ${usage}
+      <div class="acts">
+        ${c.command ? `<button onclick="copyCli('${esc(c.id)}','command')">复制运行命令</button>` : ''}
+        ${(c.exec || c.command) ? `<button onclick="copyCli('${esc(c.id)}','exec')">复制单次执行</button>` : ''}
+        ${c.usage ? `<button onclick="copyCli('${esc(c.id)}','usage')">复制用法</button>` : ''}
+        <button onclick="copyCli('${esc(c.id)}','ai')">复制给 AI 的指令</button>
+        <button onclick="openCliForm('${esc(c.id)}')">编辑</button>
+        <button class="danger" onclick="delCli('${esc(c.id)}')">删除</button>
+      </div>
+    </div>`;
+  }).join('');
+  codexBind();
+}
+function copyCli(id, what){
+  const c = cliById(id); if (!c) return;
+  if (what === 'command') return copyText(c.command || '', '已复制运行命令');
+  if (what === 'exec') return copyText(c.exec || c.command || '', '已复制单次执行命令');
+  if (what === 'usage') return copyText(c.usage || c.command || '', '已复制用法');
+  return copyText(cliAiText(c), '已复制给 AI 的指令，粘贴给任意 AI 即可使用这个 CLI');
+}
+
+// ===== Codex CLI 对话面板：输入框 + 模型选择 + 推理强度选择 =====
+const CODEX_MODEL_FB = [
+  { id:'', label:'CLI 默认模型', defaultEffort:'medium', efforts:['low','medium','high'] },
+];
+const CODEX_EFFORT_LABEL = { minimal:'minimal · 最低', low:'low · 低', medium:'medium · 中', high:'high · 高', xhigh:'xhigh · 很高', max:'max · 最高', ultra:'ultra · 超高', persistent:'persistent · 持久' };
+function normCodex(c){
+  const s = (c && typeof c === 'object') ? c : {};
+  return { threadId: typeof s.threadId === 'string' ? s.threadId : '', model: s.model || '', effort: s.effort || '', messages: Array.isArray(s.messages) ? s.messages : [] };
+}
+function codexModelList(){ return codexModels.length ? codexModels : CODEX_MODEL_FB; }
+function codexEffortsOf(m){ return (m && Array.isArray(m.efforts) && m.efforts.length) ? m.efforts : ['low','medium','high']; }
+function codexSelectedModel(){
+  const list = codexModelList();
+  const want = codex.model || '';
+  return list.find(m => m.id === want) || { id: want, label: want, defaultEffort: 'medium', efforts: ['low','medium','high'] };
+}
+function codexSelectedEffort(m){
+  const effs = codexEffortsOf(m);
+  let e = codex.effort || m.defaultEffort || 'medium';
+  if (!effs.includes(e)) e = effs.includes(m.defaultEffort) ? m.defaultEffort : effs[0];
+  return { list: effs, value: e };
+}
+function codexModelOptions(m){
+  const list = codexModelList();
+  const models = list.some(x => x.id === m.id) ? list : [m, ...list];
+  return models.map(x => `<option value="${esc(x.id)}">${esc(x.label)}${x.label !== x.id ? ' · ' + esc(x.id) : ''}</option>`).join('');
+}
+function codexPanel(){
+  const m = codexSelectedModel();
+  const ef = codexSelectedEffort(m);
+  return `<div class="codex" id="codexPanel">
+    <div class="codex-head">
+      <b>直接对话</b>
+      <span class="codex-sub">执行用户：CODEX_USER · 工作目录：CODEX_WORKDIR · workspace-write 沙箱 · 多轮续同一线程</span>
+      <span class="sp"></span>
+      <span class="codex-chip" id="codexChip"${codex.threadId ? '' : ' hidden'} title="${esc(codex.threadId)}">线程 ${esc((codex.threadId || '').slice(0, 8))}</span>
+      <button class="ghost sm" onclick="codexNewConv()" title="清空当前消息，开一个新的 Codex 线程">＋ 新对话</button>
+    </div>
+    <div class="codex-ctl">
+      <label>模型 <select id="codexModel" onchange="codexModelChanged()">${codexModelOptions(m)}</select></label>
+      <label>推理强度 <select id="codexEffort" onchange="codexEffortChanged()">${ef.list.map(x => `<option value="${esc(x)}">${esc(CODEX_EFFORT_LABEL[x] || x)}</option>`).join('')}</select></label>
+      <span class="codex-tip">Enter 发送 · Shift+Enter 换行</span>
+    </div>
+    <div class="codex-msgs" id="codexMsgs"></div>
+    <div class="codex-status" id="codexStatus" hidden></div>
+    <div class="codex-input">
+      <textarea id="codexInput" rows="2" placeholder="给 Codex 派活…（可以写文件、跑命令；多轮对话自动延续上下文）"></textarea>
+      <button id="codexSend" onclick="codexOnSend()">发送</button>
+    </div>
+  </div>`;
+}
+function codexBind(){
+  const ta = $('codexInput'); if (!ta) return;
+  const m = codexSelectedModel(), ef = codexSelectedEffort(m);
+  if ($('codexModel')) $('codexModel').value = m.id;
+  if ($('codexEffort')) $('codexEffort').value = ef.value;
+  ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 160) + 'px'; });
+  ta.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!codexBusy) codexSend(); }
+  });
+  renderCodexMsgs(); updateCodexStatus();
+  if (!codexModels.length && S.clis.some(c => c.id === 'codex')) loadCodexModels();
+}
+function codexModelChanged(){
+  const sm = $('codexModel'); if (!sm) return;
+  codex.model = sm.value;
+  const m = codexSelectedModel();
+  const effs = codexEffortsOf(m);
+  if (!effs.includes(codex.effort)) codex.effort = effs.includes(m.defaultEffort) ? m.defaultEffort : effs[0];
+  const se = $('codexEffort');
+  if (se) {
+    se.innerHTML = effs.map(x => `<option value="${esc(x)}">${esc(CODEX_EFFORT_LABEL[x] || x)}</option>`).join('');
+    se.value = effs.includes(codex.effort) ? codex.effort : effs[0];
+  }
+}
+function codexEffortChanged(){ const se = $('codexEffort'); if (se) codex.effort = se.value; }
+async function loadCodexModels(){
+  try {
+    const r = await fetch('codex/models'); if (!r.ok) return;
+    const j = await r.json();
+    if (!j || !Array.isArray(j.models) || !j.models.length) return;
+    codexModels = j.models;
+    if (codexBusy || !$('codexModel')) return;
+    const m = codexSelectedModel();
+    $('codexModel').innerHTML = codexModelOptions(m);
+    $('codexModel').value = m.id;
+    codexModelChanged();
+  } catch {}
+}
+function renderCodexMsgs(){
+  const box = $('codexMsgs'); if (!box) return;
+  const all = codexLive ? [...codex.messages, codexLive] : codex.messages;
+  if (!all.length) {
+    box.innerHTML = `<div class="codex-empty">还没有对话。输入任务让 Codex 直接干——它能读写文件、跑命令；多轮对话会自动续同一个 Codex 线程。</div>`;
+    return;
+  }
+  box.innerHTML = all.map(m => {
+    if (m.role === 'user') return `<div class="cx-row user"><div class="cx-bubble">${esc(m.content || '')}</div></div>`;
+    const cmds = Array.isArray(m.commands) ? m.commands.map(c => `<details class="cx-cmd"><summary>⚙ <code>${esc(String(c.command || '').slice(0, 140))}</code>${c.exitCode != null ? ` <span class="cx-exit ${c.exitCode === 0 ? 'ok' : 'bad'}">exit ${esc(c.exitCode)}</span>` : ''}</summary>${c.output ? `<pre>${esc(c.output)}</pre>` : ''}</details>`).join('') : '';
+    const think = m.reasoning ? `<details class="think"><summary>思考过程</summary><div class="think-body">${esc(m.reasoning)}</div></details>` : '';
+    const meta = [
+      m.model ? esc(m.model) : '', m.effort ? 'effort ' + esc(m.effort) : '',
+      m.usage ? `tokens ${esc(m.usage.input_tokens ?? '?')} 入 / ${esc(m.usage.output_tokens ?? '?')} 出` : '',
+      m.at ? esc(fmtTime(m.at)) : '',
+    ].filter(Boolean).join(' · ');
+    const cls = 'cx-row ai' + (m.error ? ' err' : '');
+    const body = m.content ? md(m.content) : (m._streaming ? '<span class="wait">Codex 正在工作…</span>' : '');
+    return `<div class="${cls}"><div class="cx-bubble">${think}${cmds}${body}${meta ? `<div class="msgmeta"><span>${meta}</span></div>` : ''}</div></div>`;
+  }).join('');
+  box.scrollTop = box.scrollHeight;
+}
+function updateCodexChip(){
+  const el = $('codexChip'); if (!el) return;
+  el.hidden = !codex.threadId;
+  el.textContent = codex.threadId ? '线程 ' + codex.threadId.slice(0, 8) : '';
+  el.title = codex.threadId || '';
+}
+function updateCodexStatus(){
+  const el = $('codexStatus'); if (!el) return;
+  el.hidden = !codexBusy && !codexStatus;
+  el.textContent = codexBusy ? (codexStatus || 'Codex 正在工作…') : codexStatus;
+  const b = $('codexSend');
+  if (b) { b.textContent = codexBusy ? '停止' : '发送'; b.className = codexBusy ? 'stop' : ''; }
+  if ($('codexModel')) $('codexModel').disabled = codexBusy;
+  if ($('codexEffort')) $('codexEffort').disabled = codexBusy;
+}
+function codexOnSend(){ if (codexBusy) { if (codexAc) codexAc.abort(); } else codexSend(); }
+async function refreshCodexState(){
+  if (codexBusy) return;
+  try {
+    const r = await fetch('state.json'); if (!r.ok) return;
+    const j = await r.json();
+    if (j && j.codex) { codex = normCodex(j.codex); updateCodexChip(); }
+  } catch {}
+}
+async function codexNewConv(){
+  if (codexBusy) { alert('Codex 正在运行，先点「停止」或等它结束'); return; }
+  if (!confirm('清空当前 Codex 对话，开一个新线程？')) return;
+  try {
+    const r = await fetch('codex/new', { method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' });
+    let j = {}; try { j = await r.json(); } catch {}
+    if (!r.ok || !j.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    codex = normCodex(j.codex); codexStatus = ''; codexLive = null;
+    renderCli();
+  } catch (err) { alert('操作失败: ' + (err.message || err)); }
+}
+async function codexSend(){
+  if (codexBusy) return;
+  const input = $('codexInput'); if (!input) return;
+  const text = input.value.trim();
+  if (!text) { input.focus(); return; }
+  const sm = $('codexModel'), se = $('codexEffort');
+  const model = sm ? sm.value : (codex.model || '');
+  const effort = se ? se.value : (codex.effort || 'medium');
+  codex.model = model; codex.effort = effort;
+  codexBusy = true; codexStatus = 'Codex 正在启动…';
+  input.value = ''; input.style.height = 'auto';
+  codex.messages.push({ role:'user', content:text, at:new Date().toISOString(), model, effort });
+  codexLive = { role:'assistant', content:'', reasoning:'', commands:[], _streaming:true, model, effort, at:new Date().toISOString() };
+  renderCodexMsgs(); updateCodexStatus();
+  const ac = new AbortController(); codexAc = ac;
+  let errMsg = '', streamed = false, abortedByUser = false;
+  let paintQueued = false;
+  const paint = () => {
+    if (paintQueued) return; paintQueued = true;
+    requestAnimationFrame(() => { paintQueued = false; if (codexLive) renderCodexMsgs(); });
+  };
+  try {
+    const r = await fetch('codex/run', { method:'POST', signal: ac.signal, headers:{'Content-Type':'application/json'}, body: JSON.stringify({ text, model, effort }) });
+    if (!r.ok || !r.body) {
+      let e = ''; try { e = (await r.json()).error || ''; } catch {}
+      throw new Error(e || ('HTTP ' + r.status));
+    }
+    streamed = true;
+    const reader = r.body.getReader(); const dec = new TextDecoder(); let buf = '';
+    while (true) {
+      const { value, done } = await reader.read(); if (done) break;
+      buf += dec.decode(value, { stream:true });
+      let i;
+      while ((i = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+        if (!line.startsWith('data:')) continue;
+        const payload = line.slice(5).trim(); if (!payload) continue;
+        let j; try { j = JSON.parse(payload); } catch { continue; }
+        if (!codexLive) break;
+        if (j.threadId) { codex.threadId = j.threadId; updateCodexChip(); }
+        if (j.status) { codexStatus = j.status; updateCodexStatus(); }
+        if (j.r) { codexLive.reasoning += (codexLive.reasoning ? '\n' : '') + j.r; paint(); }
+        if (j.d) { codexLive.content += (codexLive.content ? '\n\n' : '') + j.d; paint(); }
+        if (j.cmd) { codexLive.commands.push({ command: j.cmd.command, exitCode: j.cmd.exitCode }); paint(); }
+        if (j.usage) codexLive.usage = j.usage;
+        if (j.error) errMsg = j.error;
+      }
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') abortedByUser = true;
+    else errMsg = e.message || String(e);
+  }
+  codexBusy = false; codexAc = null; codexStatus = '';
+  if (streamed) {
+    codexLive = null;
+    if (abortedByUser) {
+      // 服务器要等子进程退出后才保存「已停止」记录，稍等再同步两次
+      await refreshCodexState();
+      setTimeout(refreshCodexState, 1500); setTimeout(refreshCodexState, 4500);
+    } else {
+      if (errMsg) codexStatus = '⚠️ ' + errMsg;
+      await refreshCodexState();
+    }
+  } else {
+    const live = codexLive || { role:'assistant', content:'', commands:[] };
+    codexLive = null;
+    codex.messages.push({ ...live, _streaming:false, content: live.content || ('⚠️ ' + (errMsg || '发送失败')), error: true, aborted: abortedByUser });
+    codexStatus = errMsg ? ('⚠️ ' + errMsg) : '';
+  }
+  renderCodexMsgs(); updateCodexStatus();
+  try { input.focus(); } catch {}
+}
+
+function openCliForm(id){
+  const c = id ? cliById(id) : null;
+  editingCli = c ? c.id : '';
+  $('cliFormTitle').textContent = c ? '编辑 CLI · ' + c.name : '新建 CLI';
+  const v = (k) => c ? (c[k] || '') : '';
+  $('cliName').value = v('name'); $('cliVendor').value = v('vendor'); $('cliVersion').value = v('version');
+  $('cliStatus').value = ['ready','testing','stopped'].includes(c && c.status) ? c.status : 'ready';
+  $('cliCommand').value = v('command'); $('cliExec').value = v('exec'); $('cliUser').value = v('user');
+  $('cliWorkdir').value = v('workdir'); $('cliLogin').value = v('login'); $('cliModels').value = v('models');
+  $('cliDesc').value = v('desc'); $('cliUsage').value = v('usage'); $('cliNotes').value = v('notes');
+  $('cliModal').hidden = false;
+  setTimeout(() => $('cliName').focus(), 30);
+}
+function closeCliForm(){ $('cliModal').hidden = true; editingCli = ''; }
+async function saveCli(e){
+  e.preventDefault();
+  const body = {
+    id: editingCli || undefined,
+    name: $('cliName').value.trim(), vendor: $('cliVendor').value.trim(), version: $('cliVersion').value.trim(),
+    status: $('cliStatus').value, command: $('cliCommand').value.trim(), exec: $('cliExec').value.trim(),
+    user: $('cliUser').value.trim(), workdir: $('cliWorkdir').value.trim(), login: $('cliLogin').value.trim(),
+    models: $('cliModels').value.trim(), desc: $('cliDesc').value.trim(), usage: $('cliUsage').value, notes: $('cliNotes').value.trim(),
+  };
+  if (!body.name) { alert('请填写 CLI 名称'); return; }
+  try {
+    const r = await fetch('cli', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    let j = {}; try { j = await r.json(); } catch {}
+    if (!r.ok || !j.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    closeCliForm(); await load();
+  } catch (err) { alert('保存失败: ' + (err.message || err)); }
+}
+async function delCli(id){
+  const c = cliById(id); if (!c) return;
+  if (!confirm(`删除 CLI「${c.name}」？`)) return;
+  try {
+    const r = await fetch('cli-delete', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id }) });
+    let j = {}; try { j = await r.json(); } catch {}
+    if (!r.ok || !j.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    await load();
+  } catch (err) { alert('删除失败: ' + (err.message || err)); }
+}
+
+function mcpConfig(m){
+  const s = {};
+  if (m.transport === 'stdio') {
+    s.command = m.command || '';
+    if ((m.args || []).length) s.args = m.args;
+    if (m.env && Object.keys(m.env).length) s.env = m.env;
+  } else s.url = m.url || '';
+  return JSON.stringify({ mcpServers: { [m.id]: s } }, null, 2);
+}
+function mcpToml(m){
+  const k = String(m.id || 'mcp').replace(/[^A-Za-z0-9_-]+/g, '_');
+  let out = `[mcp_servers.${k}]\n`;
+  if (m.transport === 'stdio') {
+    out += `command = ${JSON.stringify(m.command || '')}\n`;
+    if ((m.args || []).length) out += `args = [${m.args.map(a => JSON.stringify(a)).join(', ')}]\n`;
+    const ek = Object.keys(m.env || {});
+    if (ek.length) { out += `\n[mcp_servers.${k}.env]\n`; for (const e of ek) out += `${JSON.stringify(e)} = ${JSON.stringify(String(m.env[e]))}\n`; }
+  } else out += `url = ${JSON.stringify(m.url || '')}\n`;
+  return out;
+}
+function mcpAiText(m){
+  const lines = [`你可以用 MCP 服务「${m.name}」(${m.transport}${m.enabled === false ? '，当前停用' : ''}):`];
+  if (m.desc) lines.push(m.desc);
+  lines.push('接入配置 (mcpServers JSON):\n' + mcpConfig(m));
+  lines.push('Codex config.toml 片段:\n' + mcpToml(m).trimEnd());
+  if (m.usage) lines.push('用法:\n' + m.usage);
+  if (m.notes) lines.push('备注: ' + m.notes);
+  lines.push('接入后用它完成任务，并把成果、用到的工具和问题回传给用户。');
+  return lines.join('\n');
+}
+function renderMcp(){
+  const box = $('mcpCards'); if (!box) return;
+  if (!S.mcps.length) {
+    box.innerHTML = `<div class="emptybox"><b>还没有登记 MCP 服务</b><br>点右上角「＋ 新建 MCP」：stdio 填启动命令和参数，http / sse 填服务地址，保存后自动生成接入配置和给 AI 的指令。</div>`;
+    return;
+  }
+  box.innerHTML = S.mcps.map(m => {
+    const rows = [];
+    rows.push(`<dt>传输方式</dt><dd><span class="chip tp">${esc(String(m.transport || 'stdio').toUpperCase())}</span></dd>`);
+    if (m.transport === 'stdio') {
+      if (m.command) rows.push(`<dt>启动命令</dt><dd><code>${esc(m.command)}</code></dd>`);
+      if ((m.args || []).length) rows.push(`<dt>参数</dt><dd><code>${esc(m.args.join(' '))}</code></dd>`);
+    } else if (m.url) rows.push(`<dt>服务地址</dt><dd><code>${esc(m.url)}</code></dd>`);
+    const ek = Object.keys(m.env || {});
+    if (ek.length) rows.push(`<dt>环境变量</dt><dd><code>${esc(ek.map(k => k + '=' + m.env[k]).join('  '))}</code></dd>`);
+    if (m.notes) rows.push(`<dt>备注</dt><dd>${esc(m.notes)}</dd>`);
+    return `<div class="card">
+      <div class="card-top">
+        <div class="card-ico mcp">MCP</div>
+        <div class="card-title">
+          <h3>${esc(m.name)} <span class="chip ${m.enabled === false ? 'stop' : 'ok'}">${m.enabled === false ? '停用' : '启用'}</span></h3>
+          <div class="sub">${esc(m.id)}</div>
+        </div>
+      </div>
+      ${m.desc ? `<p class="desc">${esc(m.desc)}</p>` : ''}
+      <dl class="kv">${rows.join('')}</dl>
+      ${m.usage ? `<details><summary>用法说明</summary><pre>${esc(m.usage)}</pre></details>` : ''}
+      <details><summary>接入配置（mcpServers JSON / Codex config.toml）</summary><div class="sub" style="margin:4px 0 4px">通用 mcpServers JSON</div><pre>${esc(mcpConfig(m))}</pre><div class="sub" style="margin:8px 0 4px">Codex config.toml</div><pre>${esc(mcpToml(m))}</pre></details>
+      <div class="acts">
+        <button onclick="copyMcp('${esc(m.id)}','json')">复制 JSON 配置</button>
+        <button onclick="copyMcp('${esc(m.id)}','toml')">复制 Codex 配置</button>
+        ${m.usage ? `<button onclick="copyMcp('${esc(m.id)}','usage')">复制用法</button>` : ''}
+        <button onclick="copyMcp('${esc(m.id)}','ai')">复制给 AI 的指令</button>
+        <button onclick="openMcpForm('${esc(m.id)}')">编辑</button>
+        <button class="danger" onclick="delMcp('${esc(m.id)}')">删除</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function copyMcp(id, what){
+  const m = mcpById(id); if (!m) return;
+  if (what === 'json') return copyText(mcpConfig(m), '已复制 mcpServers JSON 配置');
+  if (what === 'toml') return copyText(mcpToml(m), '已复制 Codex config.toml 配置');
+  if (what === 'usage') return copyText(m.usage || '', '已复制用法');
+  return copyText(mcpAiText(m), '已复制给 AI 的指令，粘贴给 AI 即可接入这个 MCP');
+}
+function syncMcpTransport(){
+  const stdio = $('mcpTransport').value === 'stdio';
+  $('mcpCommandRow').hidden = !stdio;
+  $('mcpArgsRow').hidden = !stdio;
+  $('mcpUrlRow').hidden = stdio;
+}
+function openMcpForm(id){
+  const m = id ? mcpById(id) : null;
+  editingMcp = m ? m.id : '';
+  $('mcpFormTitle').textContent = m ? '编辑 MCP · ' + m.name : '新建 MCP';
+  $('mcpName').value = m ? (m.name || '') : '';
+  $('mcpTransport').value = m && ['stdio','http','sse'].includes(m.transport) ? m.transport : 'stdio';
+  $('mcpCommand').value = m ? (m.command || '') : '';
+  $('mcpArgs').value = m ? (m.args || []).join('\n') : '';
+  $('mcpUrl').value = m ? (m.url || '') : '';
+  $('mcpEnv').value = m ? Object.entries(m.env || {}).map(([k, v]) => k + '=' + v).join('\n') : '';
+  $('mcpDesc').value = m ? (m.desc || '') : '';
+  $('mcpUsage').value = m ? (m.usage || '') : '';
+  $('mcpEnabled').value = m && m.enabled === false ? '0' : '1';
+  syncMcpTransport();
+  $('mcpModal').hidden = false;
+  setTimeout(() => $('mcpName').focus(), 30);
+}
+function closeMcpForm(){ $('mcpModal').hidden = true; editingMcp = ''; }
+async function saveMcp(e){
+  e.preventDefault();
+  const transport = $('mcpTransport').value;
+  const body = {
+    id: editingMcp || undefined, name: $('mcpName').value.trim(), transport,
+    command: $('mcpCommand').value.trim(),
+    args: $('mcpArgs').value.split('\n').map(s => s.trim()).filter(Boolean),
+    url: $('mcpUrl').value.trim(), env: $('mcpEnv').value,
+    desc: $('mcpDesc').value.trim(), usage: $('mcpUsage').value,
+    enabled: $('mcpEnabled').value === '1',
+  };
+  if (!body.name) { alert('请填写 MCP 名称'); return; }
+  if (transport === 'stdio' && !body.command) { alert('stdio 类型需要填写启动命令'); return; }
+  if (transport !== 'stdio' && !body.url) { alert(transport + ' 类型需要填写服务地址'); return; }
+  try {
+    const r = await fetch('mcp', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    let j = {}; try { j = await r.json(); } catch {}
+    if (!r.ok || !j.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    closeMcpForm(); await load();
+  } catch (err) { alert('保存失败: ' + (err.message || err)); }
+}
+async function delMcp(id){
+  const m = mcpById(id); if (!m) return;
+  if (!confirm(`删除 MCP「${m.name}」？`)) return;
+  try {
+    const r = await fetch('mcp-delete', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id }) });
+    let j = {}; try { j = await r.json(); } catch {}
+    if (!r.ok || !j.ok) throw new Error(j.error || ('HTTP ' + r.status));
+    await load();
+  } catch (err) { alert('删除失败: ' + (err.message || err)); }
+}
+
+// 复制给任意 AI 的指令: 让 GPT / Codex 等直接调这里的 API, 或用登记的 CLI / MCP 干活 (不用操作网页)
+function copyAiPrompt(){
+  const base = location.href.split('#')[0];
+  const hasAuth = !!(AUTH && AUTH.user);
+  const cred = hasAuth ? `-u ${AUTH.user}:${AUTH.pass} ` : '';
+  const credText = hasAuth ? `登录: Basic 账号 ${AUTH.user}, 密码 ${AUTH.pass}; 下面 curl 里的 ${cred.trim()} 不要省略。\n` : '';
+  const provs = (S.providers || []).map(p => `${p.id}=${p.name}${p.configured ? '' : '(未配置)'}${p.englishOnly ? '(仅英文)' : ''}${p.webSearch ? '(支持 web_search 联网)' : ''}`).join('; ') || 'claude、deepseek、doubao';
+  const defProv = (S.providers || []).find(p => p.configured && !p.englishOnly) || (S.providers || []).find(p => p.configured) || { id: 'doubao' };
+  const clis = (S.clis || []).map(c => `- ${c.name}${c.version ? ' v' + c.version : ''} (${c.id}): ${c.command || '—'}${c.desc ? '；' + c.desc : ''}`).join('\n');
+  const mcps = (S.mcps || []).map(m => `- ${m.name} (${m.id}, ${m.transport}${m.enabled === false ? ', 停用' : ''}): ${m.transport === 'stdio' ? (m.command + ' ' + (m.args || []).join(' ')).trim() : m.url}`).join('\n');
+  const text =
+`你可以直接使用「模型接口」工作台里的三种接入 (API / CLI / MCP), 不用操作网页。
+工作台地址: ${base}
+${credText}完整说明: GET ${base}guide
+
+一、API (HTTP 直接调用模型)
+可用通道 provider: ${provs}
+最简单的一问一答 (非流式, 返回 JSON):
+curl ${cred}-X POST -H "Content-Type: application/json" -d '{"provider":"${defProv.id}","text":"你的问题"}' "${base}ask"
+- provider: claude (仅收英文/回美式英语) / deepseek / doubao (豆包, 支持联网搜索: 请求里加 "web_search": true, 会返回 sources 来源链接; 默认不联网, 需要查最新信息时再开)
+- 也支持 messages(多轮)、system、temperature、max_tokens; 返回 {ok, provider, model, reply, reasoning?, usage?, sources?}
+- 需要流式: POST ${base}chat (SSE: data: {"d":"增量文字"} … data: {"done":true})
+
+二、CLI 命令行工具 (已登记):
+${clis || '- 暂无；见 GET ' + base + 'guide'}
+- Codex CLI 也可以直接在工作台「模型接口 → CLI → Codex 卡片」里对话（模型 / 推理强度可选，多轮续同一线程），或调接口：
+  发任务 (SSE): curl ${cred}-X POST -H "Content-Type: application/json" -d '{"text":"你的任务"}' "${base}codex/run"
+  新对话: curl ${cred}-X POST -H "Content-Type: application/json" -d '{}' "${base}codex/new" ; 模型清单: curl ${cred}"${base}codex/models"
+
+三、MCP 服务 (已登记):
+${mcps || '- 暂无；见 GET ' + base + 'guide'}
+
+CLI 的完整用法和 MCP 的接入配置见 GET ${base}guide 或工作台「模型接口 → CLI / MCP」页, 也可以直接 POST ${base}cli、POST ${base}mcp 登记新的 CLI / MCP。
+把模型返回的成果(reply / 生成内容)、usage、sources 和运行日志一并记录并回传给用户。`;
+  copyText(text, '已复制给 AI 的指令，粘贴给任意 AI 即可使用 API / CLI / MCP');
+}
+
+async function send(){
+  if (busy) return;
+  const input = $('input');
+  const text = input.value.trim();
+  if (!text) { input.focus(); return; }
+  const ap = activeProv();
+  if (!ap || !ap.id) { alert('服务器还没配置任何模型服务商。'); return; }
+  if (!ap.configured) { alert(`服务商「${ap.name}」还没配置密钥，暂时不能对话。`); return; }
+  if (!cur) cur = draftConv(ap.id);
+  if (cur.provider !== ap.id) cur.provider = ap.id;
+  const model = (cur.model && ap.models.some(m => m.id === cur.model)) ? cur.model : (ap.defaultModel || (ap.models[0] && ap.models[0].id) || '');
+  if (!model) { alert(`服务商「${ap.name}」还没配置模型名。`); return; }
+  cur.model = model;
+  const now = new Date().toISOString();
+  cur.messages.push({ role:'user', content:text, at:now, _done:true });
+  const am = { role:'assistant', content:'', reasoning:'', at:now, model, provider: ap.id, _streaming:true };
+  cur.messages.push(am);
+  const titleWasDraft = cur.title === '新对话';
+  input.value = ''; autoGrow();
+  busy = true; updateBusyUI(); renderSide(); renderChat();
+
+  const paintIdx = cur.messages.length - 1;
+  const apId = ap.id;
+  ac = new AbortController();
+  let gotAny = false, errMsg = '';
+  // 流式输出重绘节流: 每帧最多重绘一次气泡, 避免每个增量都整段解析 Markdown 卡住主线程
+  let paintQueued = false;
+  const schedulePaint = () => {
+    if (paintQueued) return; paintQueued = true;
+    requestAnimationFrame(() => {
+      paintQueued = false;
+      if (!am._streaming) return;
+      const el = document.getElementById('b_' + paintIdx);
+      if (el) { el.innerHTML = aiInner(am, true); scrollBottom(); }
+    });
+  };
+  try {
+    const r = await fetch('chat', { method:'POST', signal: ac.signal,
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ convId: cur.id, text, provider: apId, model, ...(ap.webSearch && webSearchOn ? { web_search: true } : {}) }) });
+    if (!r.ok) {
+      let e = ''; try { e = (await r.json()).error || ''; } catch {}
+      throw new Error(e || ('HTTP ' + r.status));
+    }
+    const reader = r.body.getReader();
+    const dec = new TextDecoder();
+    let buf = '';
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream:true });
+      let i;
+      while ((i = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+        if (!line.startsWith('data:')) continue;
+        const payload = line.slice(5).trim();
+        if (!payload) continue;
+        let j; try { j = JSON.parse(payload); } catch { continue; }
+        if (j.convId && cur.draft) {
+          cur.id = j.convId; cur.draft = false; cur.createdAt = now; cur.updatedAt = now;
+          if (j.provider) cur.provider = j.provider;
+          if (j.model) cur.model = j.model;
+          if (titleWasDraft) cur.title = text.replace(/\s+/g, ' ').slice(0, 24);
+          S.conversations.unshift(cur);
+          renderTop(); renderSide();
+        }
+        if (j.r) { am.reasoning += j.r; schedulePaint(); }
+        if (j.d) { gotAny = true; am.content += j.d; schedulePaint(); }
+        if (j.s) { am.sources = j.s; schedulePaint(); }
+        if (j.error) { errMsg = j.error; }
+      }
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') { errMsg = ''; am._aborted = true; }
+    else errMsg = e.message || String(e);
+  }
+
+  am._streaming = false;
+  am.at = new Date().toISOString();
+  if (cur && cur.id) cur.updatedAt = am.at;
+  if (errMsg && !gotAny) { am.content = '⚠️ ' + errMsg; am._err = true; }
+  else if (errMsg) { am.content += '\n\n⚠️ ' + errMsg; am._err = true; }
+  if (!am.content && !am.reasoning && am._aborted) { am.content = '（已停止，未收到内容）'; }
+  busy = false; ac = null;
+  renderTop(); renderSide(); renderChat(); updateBusyUI();
+}
+
+function updateBusyUI(){
+  const ap = activeProv();
+  const b = $('send');
+  b.textContent = busy ? '停止' : '发送';
+  b.className = busy ? 'stop' : '';
+  const live = $('live');
+  live.className = 'live' + (!ap.configured ? ' off' : busy ? ' busy' : '');
+  $('liveTxt').textContent = !ap.configured ? '未配置密钥' : busy ? '正在回答…' : '在线 · ' + (ap.models ? ap.models.length : 0) + ' 个模型';
+}
+
+const input = $('input');
+function autoGrow(){ input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 180) + 'px'; }
+input.addEventListener('input', autoGrow);
+input.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy) send(); }
+});
+
+switchTab(tab);
+load();
+</script>
+<script src="/api/workflow.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "user": "",
+  "pass": "",
+  "sessionSecret": "",
+  "token": "",
+  "api": {
+    "providers": []
+  }
+}

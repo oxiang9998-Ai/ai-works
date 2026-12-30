@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI工作员 · 短剧工作台</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, "Microsoft YaHei", sans-serif; background:#101418; color:#e8ecf1; }
+  header { padding:14px 18px; background:#171d24; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; }
+  select, input, textarea, button { font:inherit; }
+  select, input, textarea { background:#0d1117; color:#e8ecf1; border:1px solid #2c3644; border-radius:8px; padding:7px 10px; }
+  button { background:#1f6feb; color:#fff; border:0; border-radius:8px; padding:7px 14px; cursor:pointer; }
+  button.ghost { background:#232c38; }
+  a.ghost { background:#232c38; color:#fff; text-decoration:none; border-radius:8px; padding:7px 14px; cursor:pointer; }
+  button:active { opacity:.8; }
+  main { display:grid; grid-template-columns: 300px 1fr; gap:14px; padding:14px; max-width:1200px; margin:0 auto; }
+  @media (max-width:760px){ main{grid-template-columns:1fr;} }
+  .card { background:#171d24; border:1px solid #232c38; border-radius:12px; padding:14px; }
+  .shot { padding:10px 12px; border:1px solid #232c38; border-radius:10px; margin-bottom:8px; cursor:pointer; }
+  .shot:hover { border-color:#1f6feb; }
+  .shot.sel { border-color:#1f6feb; background:#16202e; }
+  .shot.next { outline:2px solid #d29922; }
+  .tag { display:inline-block; font-size:12px; padding:1px 8px; border-radius:99px; background:#232c38; margin-left:6px; }
+  .tag.done{ background:#14532d; } .tag.frames{ background:#713f12; } .tag.approved{ background:#1e3a5f; } .tag.blocked{ background:#7f1d1d; } .tag.need_user{ background:#5b21b6; }
+  .tag.next{ background:#d29922; color:#111; font-weight:600; }
+  .approval { background:#2a1416; border:1px solid #7f1d1d; border-radius:10px; padding:9px 12px; margin:8px 0; font-size:13px; color:#ffb4ae; white-space:pre-wrap; line-height:1.65; word-break:break-word; }
+  label { display:block; font-size:13px; color:#9fb0c3; margin:12px 0 4px; }
+  textarea, input.w { width:100%; }
+  textarea { min-height:70px; resize:vertical; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .files { display:flex; flex-wrap:wrap; gap:8px; align-items:flex-start; }
+  .files img { max-width:150px; max-height:170px; object-fit:cover; border-radius:8px; margin:4px; vertical-align:top; }
+  .files video { max-width:220px; max-height:260px; border-radius:8px; margin:4px; vertical-align:top; }
+  #projInfo .files { max-height:280px; overflow:auto; padding-right:4px; margin-top:6px; align-content:flex-start; }
+  #projInfo .fitem { width:90px; display:flex; flex-direction:column; gap:3px; }
+  #projInfo .fitem img { width:90px; height:96px; max-width:none; max-height:none; margin:0; display:block; }
+  #projInfo .fitem.file { width:100%; flex-direction:row; justify-content:space-between; align-items:center; gap:8px; background:#0d1117; border:1px solid #232c38; border-radius:6px; padding:5px 8px; }
+  #projInfo .fitem.file a { color:#58a6ff; font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #projInfo .fname { font-size:11px; color:#9fb0c3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #projInfo .rm { font-size:11px; padding:2px 6px; background:#232c38; color:#9fb0c3; }
+  .log { font-size:12px; color:#9fb0c3; white-space:pre-wrap; max-height:170px; overflow:auto; line-height:1.6; }
+  .hint { font-size:13px; color:#9fb0c3; line-height:1.6; }
+  code { background:#0d1117; padding:1px 6px; border-radius:6px; }
+  .sup { border-top:1px solid #232c38; margin-top:12px; padding-top:10px; }
+  .sup h3 { margin:0; font-size:14px; }
+  .sup-head { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:4px; }
+  .sup textarea { min-height:80px; margin-top:6px; font-size:13px; }
+  .sup-actions { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+  .sup-log { font-size:12px; color:#9fb0c3; white-space:pre-wrap; line-height:1.6; margin-top:6px; max-height:88px; overflow:auto; }
+  .sup-tag { display:inline-block; font-size:12px; padding:1px 8px; border-radius:99px; background:#232c38; white-space:nowrap; }
+  .sup-tag.s-doing { background:#1e3a5f; } .sup-tag.s-done { background:#14532d; } .sup-tag.s-blocked { background:#7f1d1d; } .sup-tag.s-need_user { background:#5b21b6; } .sup-tag.s-idle { color:#c7d3e1; }
+  .clm { display:inline-block; font-size:12px; padding:1px 8px; border-radius:6px; background:#1e3a5f; color:#9ecbff; margin-right:4px; white-space:nowrap; }
+  .clmrow { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:4px 0 6px; }
+  .sup-approval { background:#2a1416; border:1px solid #7f1d1d; border-radius:8px; padding:7px 10px; margin-top:6px; font-size:12.5px; color:#ffb4ae; white-space:pre-wrap; line-height:1.6; word-break:break-word; }
+</style>
+<script type="speculationrules">
+{"prerender":[{"urls":["/"],"eagerness":"immediate"}]}
+</script>
+</head>
+<body>
+<header>
+  <a class="ghost" href="/">← 工作类型</a>
+  <h1>AI工作员 · 短剧工作台</h1>
+  <select id="projSel"></select>
+  <button class="ghost" onclick="addProject()">+ 新项目</button>
+  <button class="ghost" onclick="delProject()">删除项目</button>
+  <span style="flex:1"></span>
+  <button onclick="copyInstruction()">复制给 AI工作员的指令</button>
+  <button class="ghost" onclick="copyClaimInstruction()" title="复制给定时来抢单的 AI（例如 3 个 AI工作员），谁先领到就写进领用员工，其他自动领下一镜">复制给抢单 AI 的指令</button>
+  <button class="ghost" onclick="load()">刷新进度</button>
+  <button class="ghost" onclick="window.open('guide','_blank')">接力说明</button>
+  <button class="ghost" onclick="logout()">退出登录</button>
+</header>
+<main>
+  <section class="card">
+    <div class="hint" id="projInfo"></div>
+    <div id="supBox"></div>
+    <h3 style="margin:12px 0 8px">镜头</h3>
+    <div class="small" style="margin-bottom:6px;color:#7f90a5">领用员工：AI 抢单领到镜头后，镜头上会标「领用：名字」，其他 AI 自动去领下一个。<a href="#" onclick="copyClaimInstruction();return false" style="color:#58a6ff">复制抢单指令</a></div>
+    <div id="shots"></div>
+    <button class="ghost" onclick="addShot()">+ 加镜头</button>
+  </section>
+  <section class="card" id="detail"><p class="hint">选一个镜头看详情。</p></section>
+</main>
+<script>
+const AUTH = __MW_AUTH__; // 服务器渲染时替换为 {user, pass}, 页面里不写死账号密码
+const STATUS = { todo:'未做', frames:'帧待确认', approved:'帧已批准', doing:'生成中', done:'已完成', blocked:'卡住', need_user:'需人介入' };
+let state = { projects: [] }, curProj = null, curShot = null;
+
+// ---- 主管任务 (用户写总要求, CODEX 领取后拆镜头/子任务) + 领用员工 (自由名字原子抢单) ----
+const $ = id => document.getElementById(id);
+function copyText(text, tip){
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(() => alert(tip), () => fallback());
+    }
+  } catch {}
+  fallback();
+  function fallback(){
+    const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t);
+    t.select(); document.execCommand('copy'); t.remove();
+    alert(tip);
+  }
+}
+const SUP_STATUS = { idle:'待领', doing:'进行中', done:'已完成', blocked:'卡住', need_user:'需人介入' };
+function supNorm(s){
+  s = (s && typeof s === 'object') ? s : {};
+  return { requirement: s.requirement || '', status: SUP_STATUS[s.status] ? s.status : 'idle',
+    claimedBy: s.claimedBy || '', claimedAt: s.claimedAt || '', log: Array.isArray(s.log) ? s.log : [],
+    needApproval: s.needApproval || null, updatedAt: s.updatedAt || '' };
+}
+function supApproval(sup){
+  if (!sup) return null;
+  if (sup.needApproval) return sup.needApproval;
+  if (sup.status === 'blocked' || sup.status === 'need_user') {
+    const logs = sup.log || [];
+    for (let i = logs.length - 1; i >= 0; i--) {
+      const l = logs[i];
+      if (l && /\[NEED_APPROVAL\]/i.test(String(l.note || ''))) return l;
+    }
+  }
+  return null;
+}
+function supBlockHtml(){
+  const sup = supNorm(curProj && curProj.supervisor);
+  const a = supApproval(sup);
+  return `<div class="sup">
+    <div class="sup-head"><h3>主管任务 <span class="sup-tag s-${sup.status}">${SUP_STATUS[sup.status]}</span></h3>${sup.claimedBy ? `<span class="clm" title="${esc(sup.claimedAt ? '领取于 ' + fmtAt(sup.claimedAt) : '')}">领取：${esc(sup.claimedBy)}</span>` : ''}${sup.updatedAt ? `<span class="hint" style="font-size:12px">${esc(fmtAt(sup.updatedAt))} 更新</span>` : ''}</div>
+    <div class="hint" style="font-size:12px">写总目标 / 总要求。CODEX（或任意能调接口的 AI）用 <code>/drama/supervisor-claim</code> 领取后，把活拆成镜头建到下面的镜头列表里，再让 AI 员工去抢单做。</div>
+    ${a ? `<div class="sup-approval"><b>主管等你处理</b>：${esc(a.note || '')}${a.at ? ` <span style="color:#d99">（${esc(fmtAt(a.at))}）</span>` : ''}</div>` : ''}
+    <textarea id="supReq" placeholder="例：把这个项目剩下的镜头全部做完：先按剧本统一出帧给我确认，我点头后再逐镜生成视频……" onchange="saveSupReq(this.value)">${esc(sup.requirement)}</textarea>
+    <div class="sup-actions">
+      <button onclick="copySupInstruction()" style="padding:3px 9px;font-size:12px;border-radius:6px">📋 复制给 CODEX 的主管指令</button>
+      <button class="ghost" style="padding:3px 9px;font-size:12px;border-radius:6px" onclick="saveSupReq($('supReq').value, true)">保存要求</button>
+      ${sup.status !== 'done' ? `<button class="ghost" style="padding:3px 9px;font-size:12px;border-radius:6px" onclick="supDone()">标为完成</button>` : ''}
+      <button class="ghost" style="padding:3px 9px;font-size:12px;border-radius:6px" onclick="supReset()">重置为待领</button>
+    </div>
+    ${sup.log.length ? `<div class="sup-log">${sup.log.slice(-5).reverse().map(l => `${esc(fmtAt(l.at))} ${esc(SUP_STATUS[l.status] || l.status || '')}${l.by ? ' · ' + esc(l.by) : ''} ${esc(l.note || '')}`).join('\n')}</div>` : ''}
+  </div>`;
+}
+async function saveSupReq(val, explicit){
+  if (!curProj) return;
+  const sup = supNorm(curProj.supervisor);
+  if (!explicit && val === sup.requirement) return;
+  curProj.supervisor = Object.assign(sup, { requirement: val });
+  try {
+    const r = await fetch('supervisor', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ projectId: curProj.id, requirement: val }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || d.ok === false) throw new Error(d.error || ('HTTP ' + r.status));
+    curProj.supervisor = d.supervisor;
+    if (explicit) { document.getElementById('supBox').innerHTML = supBlockHtml(); alert('总要求已保存'); }
+  } catch (e) { alert(e.message || e); }
+}
+async function supDone(){
+  if (!confirm('把主管任务标为已完成？（之后要再派活需要点「重置为待领」）')) return;
+  const r = await fetch('supervisor', { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ projectId: curProj.id, status: 'done', note: '工作台标记完成' }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || d.ok === false) return alert(d.error || '操作失败');
+  load();
+}
+async function supReset(){
+  if (!confirm('重置主管任务为待领？（清空领取者，CODEX 可以重新领取；总要求保留）')) return;
+  const r = await fetch('supervisor', { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ projectId: curProj.id, reset: true }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || d.ok === false) return alert(d.error || '操作失败');
+  load();
+}
+async function releaseClaim(id){
+  const s = curProj.shots.find(x => x.id === id);
+  if (!s || !s.claimedBy) return;
+  if (!confirm(`释放「${s.title}」的领用（当前领用员工：${s.claimedBy}）？释放后镜头回到未做，别的 AI 可以重新领。`)) return;
+  const r = await fetch('claim-release', { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ projectId: curProj.id, shotId: id }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || d.ok === false) return alert(d.error || '操作失败');
+  load();
+}
+
+async function load() {
+  const r = await fetch('state.json');
+  if (r.status === 401) { location.reload(); return; }
+  state = await r.json();  if (!state.projects.length) state.projects.push(newProject('我的第一个项目'));
+  curProj = state.projects.find(p => p.id === (curProj?.id||new URLSearchParams(location.search).get('projectId'))) || state.projects[0];
+  curShot = curProj.shots.find(x => x.id === curShot?.id) || null;
+  render();
+}
+async function save() {
+  await fetch('state.json', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(state) });
+}
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+function newProject(name){ return { id: uid('p'), name, rules:'', assets:[], shots:[] }; }
+function nextShot(p){ return p.shots.find(s => s.status !== 'done'); }
+// 弹窗 / 授权提示: 镜头状态 blocked 且 note 以 [NEED_APPROVAL] 开头 (服务器记 needApproval)
+function needApproval(s){
+  if (!s) return null;
+  if (s.needApproval) return s.needApproval;
+  if (s.status === 'blocked' || s.status === 'need_user') {
+    const logs = s.log || [];
+    for (let i = logs.length - 1; i >= 0; i--) {
+      const l = logs[i];
+      if (l && typeof l === 'object' && /\[NEED_APPROVAL\]/i.test(String(l.note || ''))) return { at: l.at, note: l.note, by: l.by };
+    }
+  }
+  return null;
+}
+function approvalHtml(s){
+  const a = needApproval(s);
+  if (!a && s && s.status === 'frames') return `<div class="approval" style="background:#2a2110;border-color:#a16207;color:#fcd34d"><b>等你确认（看帧效果）</b>：帧已生成${s.claimedBy ? '（' + esc(s.claimedBy) + ' 回传）' : ''}，看完点下面「帧已批准」或「生成中」，才会继续生成视频。</div>`;
+  if (!a) return '';
+  return `<div class="approval"><b>等你处理（弹窗 / 授权）</b>：${esc(a.note || '')}<div class="hint" style="margin-top:4px;color:#d99">${a.at ? esc(fmtAt(a.at)) + ' · ' : ''}${a.by ? esc(a.by) : ''} · 处理完让 AI 用 /status 改回 doing / frames 即可清除</div></div>`;
+}
+
+function render() {
+  const sel = document.getElementById('projSel');
+  sel.innerHTML = state.projects.map(p =>
+    `<option value="${p.id}" ${p===curProj?'selected':''}>${esc(p.name)}</option>`).join('');
+  sel.onchange = () => { curProj = state.projects.find(p => p.id === sel.value); curShot = null; render(); };
+  const done = curProj.shots.filter(s => s.status === 'done').length;
+  document.getElementById('projInfo').innerHTML =
+    `进度 ${done}/${curProj.shots.length} 镜完成<br>` +
+    (nextShot(curProj) ? `下一镜: <b>${esc(nextShot(curProj).title)}</b>` : '全部完成 🎉') +
+    `<label>项目名</label><input class="w" value="${esc(curProj.name)}" onchange="curProj.name=this.value;save();render()">` +
+    `<label>全项目规则 (每个 AI工作员 都必须遵守)</label>` +
+    `<textarea onchange="curProj.rules=this.value;save()">${esc(curProj.rules||'')}</textarea>` +
+    `<label>项目素材 (人物三视图/环境图, 每个 AI工作员 都能看到)</label>` +
+    `<div class="files">${(curProj.assets||[]).map(a => assetHtml(a)).join('') || '<span class="hint">暂无, 在下面上传</span>'}</div>` +
+    `<div class="row"><input type="file" id="assetFile"><button onclick="uploadAsset()">上传项目素材</button></div>`;
+  document.getElementById('supBox').innerHTML = supBlockHtml();
+  const nx = nextShot(curProj);
+  document.getElementById('shots').innerHTML = curProj.shots.map(s => `
+    <div class="shot ${s===curShot?'sel':''} ${s===nx?'next':''}" onclick="pick('${s.id}')">
+      <b>${esc(s.title)}</b>${s===nx?'<span class="tag next">下一镜</span>':''}${(needApproval(s)||s.status==='frames')?'<span class="tag blocked" title="需要你处理">等你处理</span>':''}
+      <span class="tag ${s.status}">${STATUS[s.status]||s.status}</span>
+      ${s.claimedBy ? `<span class="clm" title="${esc(s.claimedAt ? '领取于 ' + fmtAt(s.claimedAt) : '')}">领用：${esc(s.claimedBy)}</span>` : ''}
+      <div class="hint">${esc(s.duration||'')} ${esc((s.dialogue||'').slice(0,40))}</div>
+    </div>`).join('') || '<p class="hint">还没有镜头, 点下面加。</p>';
+  renderDetail();
+}
+function pick(id){ curShot = curProj.shots.find(s => s.id === id); render(); }
+function renderDetail() {
+  const el = document.getElementById('detail');
+  if (!curShot) { el.innerHTML = '<p class="hint">选一个镜头看详情。换 AI 时把本页网址和指令发给那个 AI工作员，说一句「看短剧工作台，做下一镜」就行。</p>'; return; }
+  const s = curShot;
+  el.innerHTML = `
+    ${approvalHtml(s)}
+    ${s.claimedBy ? `<div class="clmrow"><span class="clm">领用员工：${esc(s.claimedBy)}</span><span class="hint">${s.claimedAt ? '领取于 ' + esc(fmtAt(s.claimedAt)) : ''}</span>${['doing','blocked'].includes(s.status) ? `<button class="ghost" style="padding:3px 9px;font-size:12px;border-radius:6px" onclick="releaseClaim('${esc(s.id)}')">释放领用（回到未做）</button>` : ''}</div>` : ''}
+    <label>镜头名</label><input class="w" value="${esc(s.title)}" onchange="s_.title=this.value;save();render()">
+    <label>时长</label><input class="w" value="${esc(s.duration||'')}" placeholder="如 20秒" onchange="s_.duration=this.value;save();render()">
+    <label>画面 / 动作</label><textarea onchange="s_.scene=this.value;save()">${esc(s.scene||'')}</textarea>
+    <label>台词 (只说这些, 不要加)</label><textarea onchange="s_.dialogue=this.value;save()">${esc(s.dialogue||'')}</textarea>
+    <label>生成提示词 (英文)</label><textarea style="min-height:110px" onchange="s_.prompt=this.value;save()">${esc(s.prompt||'')}</textarea>
+    <label>本镜注意</label><textarea onchange="s_.note=this.value;save()">${esc(s.note||'')}</textarea>
+    <label>状态</label>
+    <div class="row">${Object.entries(STATUS).map(([k,v]) =>
+      `<button class="${s.status===k?'':'ghost'}" onclick="setStatus('${k}')">${v}</button>`).join('')}
+      <button class="ghost" onclick="delShot()">删除本镜</button></div>
+    <label>素材 / 成片 (AI工作员 传回的也会出现在这里)</label>
+    <div class="files">${(s.files||[]).map(f => fileHtml(f)).join('') || '<span class="hint">暂无</span>'}</div>
+    <div class="row">
+      <input type="file" id="upFile">
+      <select id="upKind"><option value="frame">帧</option><option value="video">视频</option><option value="asset">素材</option></select>
+      <button onclick="upload()">上传到本镜</button>
+    </div>
+    <label>记录</label><div class="log">${(s.log||[]).map(l =>
+      typeof l === 'string' ? esc(l) : `${fmtAt(l.at)} ${STATUS[l.status]||l.status} ${esc(l.note||'')}`).join('\n') || '暂无'}</div>`;
+  window.s_ = s;
+}
+function fmtAt(at){
+  if (typeof at === 'number') return new Date(at).toISOString().slice(0,16).replace('T',' ');
+  return String(at || '').slice(0,16).replace('T',' ');
+}
+function assetHtml(a){
+  const u = 'files/' + a.path;
+  const del = `<button class="rm" onclick="delAsset('${esc(a.path)}')">移除</button>`;
+  if (/\.(jpg|jpeg|png|webp|gif)$/i.test(a.path))
+    return `<div class="fitem"><a href="${u}" target="_blank"><img src="${u}" title="${esc(a.name)}"></a><div class="fname" title="${esc(a.name)}">${esc(a.name)}</div>${del}</div>`;
+  return `<div class="fitem file"><a href="${u}" target="_blank" title="${esc(a.name)}">${esc(a.name)}</a>${del}</div>`;
+}
+function fileHtml(f){
+  const u = 'files/' + f.path;
+  if (/\.(jpg|jpeg|png|webp|gif)$/i.test(f.path)) return `<a href="${u}" target="_blank"><img src="${u}" title="${esc(f.name)}"></a>`;
+  if (/\.(mp4|mov|webm)$/i.test(f.path)) return `<video src="${u}" controls title="${esc(f.name)}"></video>`;
+  return `<div><a href="${u}" target="_blank" style="color:#58a6ff">${esc(f.name)}</a></div>`;
+}
+async function setStatus(st){
+  const resp=await fetch('status', { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ projectId: curProj.id, shotId: curShot.id, status: st, note: '工作台手动更新' }) });
+  if(!resp.ok)alert((await resp.json()).error);load();
+}
+async function upload(){
+  const f = document.getElementById('upFile').files[0];
+  if (!f) return alert('先选文件');
+  const kind = document.getElementById('upKind').value;
+  const q = new URLSearchParams({ projectId: curProj.id, shotId: curShot.id, kind, name: f.name });
+  await fetch('upload?' + q, { method:'POST', body: f });
+  load();
+}
+async function uploadAsset(){
+  const f = document.getElementById('assetFile').files[0];
+  if (!f) return alert('先选文件');
+  const q = new URLSearchParams({ projectId: curProj.id, kind: 'asset', name: f.name });
+  await fetch('upload?' + q, { method:'POST', body: f });
+  load();
+}
+async function delAsset(path){
+  if (!confirm('删除这条素材登记? 文件本身不删。')) return;
+  await fetch('asset-delete', { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ projectId: curProj.id, path }) });
+  load();
+}
+function addProject(){ const p = newProject('新项目'); state.projects.push(p); curProj = p; curShot = null; save().then(render); }
+function delProject(){ if (!confirm('删除项目「' + curProj.name + '」? 素材文件不会删。')) return;
+  state.projects = state.projects.filter(p => p !== curProj); curProj = state.projects[0] || newProject('我的第一个项目');
+  if (!state.projects.length) state.projects.push(curProj); curShot = null; save().then(render); }
+function addShot(){ const s = { id: uid('s'), title: '镜' + (curProj.shots.length + 1), duration:'', scene:'', dialogue:'', prompt:'', note:'', status:'todo', files:[], log:[] };
+  curProj.shots.push(s); curShot = s; save().then(render); }
+function delShot(){ if (!confirm('删除「' + curShot.title + '」?')) return;
+  const id = curShot.id, pid = curProj.id;
+  fetch('shot-delete', { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ projectId: pid, shotId: id }) })
+    .then(r => r.json().then(d => ({ ok: r.ok, d })).catch(() => ({ ok: r.ok, d: {} })))
+    .then(({ ok, d }) => { if (!ok || d.ok === false) alert(d.error || '删除失败'); curShot = null; load(); }); }
+async function logout(){
+  await fetch('logout', { method:'POST' });
+  location.reload();
+}
+async function copyInstruction(){
+  const base = location.href.endsWith('/') ? location.href : location.href + '/';
+  const text = `你是 AI工作员 (AI工作员、ChatGPT、Claude、Gemini、豆包……任意能生成图片/视频的 AI 都可以), 来做这个短剧工作台里的下一镜: ${base}\n` +
+    (AUTH && AUTH.user ? `工作台已开启登录: 账号 ${AUTH.user}, 密码 ${AUTH.pass}, curl 命令加 -u ${AUTH.user}:${AUTH.pass} (详细见 ${base}guide)。\n` : '') +
+    `先读 ${base}guide 和 ${base}state.json, 只做下一镜 (shots 里第一个 status 不是 done 的镜头): 先出帧给我确认, 我点头再生成视频, 做完把文件传回工作台并更新状态。\n` +
+    `回传要求: 成果(帧/视频/素材)先传回再用 /status 更新状态; 需要我确认或需要我点弹窗/授权 (如 AI工作员 里确认授权) 时, 状态改 need_user, note 写清卡在哪、要我在哪里点什么 (状态只用固定值: todo 未做 / doing 生成中 / frames 帧待确认 / approved 帧已批准 / done 已完成 / blocked 临时中断 / need_user 需人介入, 详见 ${base}guide); 如果能看到你的额度/Token 用量, 顺手在 note 里写一句。`;
+  try { await navigator.clipboard.writeText(text); }
+  catch { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t);
+    t.select(); document.execCommand('copy'); t.remove(); }
+  alert('已复制, 粘贴给任意一个 AI工作员 (AI工作员 / ChatGPT / Claude / Gemini 等) 就行');
+}
+function copySupInstruction(){
+  const base = location.href.endsWith('/') ? location.href : location.href + '/';
+  const hasAuth = !!(AUTH && AUTH.user);
+  const cred = hasAuth ? `-u ${AUTH.user}:${AUTH.pass} ` : '';
+  const credText = hasAuth ? `工作台已开启登录: 账号 ${AUTH.user}, 密码 ${AUTH.pass}; 下面命令里的 -u ${AUTH.user}:${AUTH.pass} 不要省略 (详细见 ${base}guide)。\n` : '';
+  const pid = curProj.id;
+  const text =
+`你是「主管」，来领取并安排短剧工作台的项目「${curProj.name}」(projectId: ${pid}) 的主管任务。
+
+工作台地址: ${base}
+${credText}第一步：领取主管任务（原子领取，只有一个主管能领到；返回 already:true 表示本来就是你领的，接着干）：
+curl ${cred}-X POST -H "Content-Type: application/json" -d '{"projectId":"${pid}","by":"CODEX"}' "${base}supervisor-claim"
+
+返回里 supervisor.requirement 是用户写的总目标/总要求，context.project 是项目（rules=全项目规则，必须遵守），context.shots 是现有镜头（含 status / claimedBy 领用员工）。
+- 返回 409：主管任务已被别的 CODEX 领了或已完成，不要重复领，把 message 告诉用户就停。
+- requirement 为空：先提醒用户去页面填总要求；若用户已在对话里说了需求，直接按需求办。
+- 返回 already:true：还是你领的，接着干。
+
+第二步：把总要求拆成具体镜头，逐条建到镜头列表（新建的镜头默认 status=todo、还没被领用，等 AI 员工来抢单；镜头顺序就是下面创建的顺序）：
+curl ${cred}-X POST -H "Content-Type: application/json" -d '{"projectId":"${pid}","by":"CODEX","title":"第N镜 镜头名","duration":"10秒","scene":"画面/动作","dialogue":"台词（只说这些）","prompt":"英文生成提示词","note":"本镜注意"}' "${base}shot"
+- 改已有镜头：同一个接口带上 "shotId":"<镜头id>" 和要改的字段即可；不要改 user 没让你改的镜头。
+- 每个镜头只讲清这一段的事，别把整部剧塞进一个镜头；建完顺手回一条进度：POST ${base}supervisor {"projectId":"${pid}","by":"CODEX","note":"已拆成 N 个镜头：……"}
+
+第三步：盯进度 / 收尾
+- 看进度：GET ${base}state.json，看 shots 里每个镜头的 status / claimedBy / files / log。
+- 需要用户拍板或点弹窗/授权时：POST ${base}supervisor {"projectId":"${pid}","by":"CODEX","status":"need_user","note":"卡在哪、要用户做什么"}（主管任务状态固定值: idle 待领 / doing 进行中 / done 已完成 / blocked 临时中断 / need_user 需人介入）。
+- 全部镜头完成（或用户要求收尾）后：POST ${base}supervisor {"projectId":"${pid}","by":"CODEX","status":"done","note":"一句话总结结果"}。`;
+  copyText(text, '已复制「给 CODEX 的主管指令」，粘贴给 CODEX 即可领取主管任务');
+}
+function copyClaimInstruction(){
+  const base = location.href.endsWith('/') ? location.href : location.href + '/';
+  const hasAuth = !!(AUTH && AUTH.user);
+  const cred = hasAuth ? `-u ${AUTH.user}:${AUTH.pass} ` : '';
+  const credText = hasAuth ? `工作台已开启登录: 账号 ${AUTH.user}, 密码 ${AUTH.pass}; 下面命令里的 -u ${AUTH.user}:${AUTH.pass} 不要省略 (详细见 ${base}guide)。\n` : '';
+  const pid = curProj.id, you = 'AI工作员';
+  const text =
+`你是短剧工作台项目「${curProj.name}」(projectId: ${pid}) 的一位领用员工（抢单 AI）。多个 AI 可以同时来抢单：服务器是原子的，谁先领到就把「领用员工」写成谁的名字，其他 AI 自动去领下一个镜头。
+
+工作台地址: ${base}
+${credText}把下面命令里的 ${you} 换成你的名字（如 AI工作员）：
+1) 抢一个镜头（不传 shotId，服务器自动挑第一个「未做 且 还没被领」的镜头）：
+curl ${cred}-X POST -H "Content-Type: application/json" -d '{"projectId":"${pid}","worker":"${you}"}' "${base}claim-next"
+   - 返回 ok:true 且 shot 非空：抢到了！状态已改成 doing，「领用员工」写成了 ${you}；按这个镜头的 scene / dialogue / prompt / note 和项目 rules 干活。
+   - 返回 shot:null：现在没有可领的镜头，停手等下一轮定时再来。
+   - 返回 409：指定的镜头已被别的员工领了，换下一个（重新发一次不带 shotId 的 claim-next 即可）。
+   - 返回 already:true：这个镜头本来就是你领的，接着做完它。
+2) 按说明（${base}guide）先出帧给我确认，我点头后再生成视频；传文件带 worker=${you}：
+   curl ${cred}-X POST --data-binary @<本地文件路径> "${base}upload?projectId=${pid}&shotId=<镜头id>&worker=${you}&kind=frame&name=<文件名>"
+3) 改状态带 worker:${you}：
+   curl ${cred}-X POST -H "Content-Type: application/json" -d '{"projectId":"${pid}","shotId":"<镜头id>","worker":"${you}","status":"frames","note":"出了哪些帧、请用户确认什么"}' "${base}status"
+   - 帧出完改 frames，用户批准后改 doing 去生成视频，视频传回后改 done；需要用户确认或点弹窗授权：改 need_user，note 写清卡在哪、要用户在哪里点什么。
+4) 做完一镜再抢下一个：重复第 1 步，直到返回 shot:null。
+只做自己领到的镜头（claimedBy 是你的名字）；别人领的镜头不要碰（改状态、传文件会被 409 拒绝）。
+
+状态固定值（只能是这些，其他写法服务器会 400 拒绝）：
+- todo 未做：可以领（claim-next 自动挑这种）
+- doing 生成中：正在做，只动自己领到的
+- frames 帧待确认：交完帧改成这个，等用户确认（不是你领的别动）
+- approved 帧已批准：用户批准了，改成 doing 继续生成视频
+- done 已完成：视频传回后改成这个（只改自己领的）
+- blocked 临时中断：暂停的，不要动
+- need_user 需人介入：等用户点弹窗/授权/拍板，不要动；你需要用户确认/授权/点弹窗时，就把状态改成 need_user，note 写清卡在哪、要用户在哪里点什么（不要再用 blocked + [NEED_APPROVAL] 的旧写法）`;
+  copyText(text, '已复制「给抢单 AI 的指令」，发给每个定时抢单的 AI（记得把 AI工作员 换成它自己的名字）');
+}
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+load();
+</script>
+<script src="/api/workflow.js"></script>
+</body>
+</html>
